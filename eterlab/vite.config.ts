@@ -21,6 +21,15 @@ export default defineConfig({
         typografy: R('apps/eter-typografy/index.html'),
         twoDesign: R('apps/eter-2design/index.html'),
       },
+      output: {
+        manualChunks: {
+          three: ['three'],
+        },
+      },
+    },
+    esbuild: {
+      drop: ['debugger'],
+      pure: ['console.log'],
     },
   },
   server: {
