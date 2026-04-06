@@ -22,7 +22,7 @@ export const btnSavePreset = document.getElementById('btnSavePreset') as HTMLBut
 export const btnLoadPreset = document.getElementById('btnLoadPreset') as HTMLButtonElement;
 
 export const nodeOverlay = document.getElementById('nodeOverlay')!;
-export const nodeSvg = document.getElementById('nodeSvg') as SVGSVGElement;
+export const nodeSvg = document.getElementById('nodeSvg') as unknown as SVGSVGElement;
 
 export const btnAddSphere = document.getElementById('btnAddSphere') as HTMLButtonElement;
 export const btnAddTorus = document.getElementById('btnAddTorus') as HTMLButtonElement;

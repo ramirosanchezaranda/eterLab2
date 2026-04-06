@@ -1,4 +1,3 @@
-// @ts-nocheck
 // eter-2design — Theme management (light/dark)
 // ----------------------------------------------
 

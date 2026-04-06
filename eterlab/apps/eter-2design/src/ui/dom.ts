@@ -1,4 +1,3 @@
-// @ts-nocheck
 // eter-2design — Centralized DOM element registry
 // -------------------------------------------------
 

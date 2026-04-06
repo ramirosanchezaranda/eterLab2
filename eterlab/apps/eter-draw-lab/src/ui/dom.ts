@@ -1,4 +1,3 @@
-// @ts-nocheck
 // eter-draw-lab — centralized DOM element registry
 
 export const canvas    = document.getElementById("c") as HTMLCanvasElement;

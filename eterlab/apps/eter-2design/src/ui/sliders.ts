@@ -1,4 +1,3 @@
-// @ts-nocheck
 // eter-2design — Slider UI, effect rows, panels, accessibility
 // --------------------------------------------------------------
 
@@ -104,7 +103,7 @@ function makeGroup(title: string, rightTag?: string) {
 
 // ---- FX accordion rows ----
 export function setupFxRows() {
-  document.querySelectorAll('.effects label.fx').forEach((label: HTMLElement) => {
+  (document.querySelectorAll('.effects label.fx') as NodeListOf<HTMLElement>).forEach((label) => {
     const cb = label.querySelector('input[type="checkbox"][data-fx]') as HTMLInputElement | null;
     if (!cb) return;
     const fx = cb.dataset.fx!;
@@ -122,7 +121,7 @@ export function setupFxRows() {
 }
 
 export function syncFxPanels() {
-  document.querySelectorAll('.fxRow').forEach((row: HTMLElement) => {
+  (document.querySelectorAll('.fxRow') as NodeListOf<HTMLElement>).forEach((row) => {
     const key = row.dataset.fx!;
     const panel = row.querySelector('.fxPanel') as HTMLElement | null;
     if (!panel || !key) return;
@@ -135,7 +134,7 @@ export function syncFxPanels() {
 // ---- Accessibility helpers ----
 export function ensureFormIds() {
   let n = 0;
-  document.querySelectorAll('input,select,textarea').forEach((el: HTMLElement) => {
+  (document.querySelectorAll('input,select,textarea') as NodeListOf<HTMLElement>).forEach((el) => {
     const type = (el.getAttribute('type') || '').toLowerCase();
     const key = el.dataset && el.dataset.fx ? `fx_${el.dataset.fx}` : (el.dataset && el.dataset.key ? `${el.dataset.key}_${type || 'x'}` : null);
     if (!el.id) el.id = key || `fld_${++n}`;
@@ -152,7 +151,7 @@ export function ensureFormIds() {
 
 // ---- Checkbox sync ----
 export function syncCheckboxes() {
-  document.querySelectorAll('input[type="checkbox"][data-fx]').forEach((cb: HTMLInputElement) => {
+  (document.querySelectorAll('input[type="checkbox"][data-fx]') as NodeListOf<HTMLInputElement>).forEach((cb) => {
     const k = cb.dataset.fx!;
     cb.checked = !!state.toggles[k];
   });
@@ -192,7 +191,7 @@ export function renderSliders() {
 
   // Build FX panel map
   const panelMap = new Map<string, HTMLElement>();
-  document.querySelectorAll('.fxPanel[data-fx-panel]').forEach((panel: HTMLElement) => {
+  (document.querySelectorAll('.fxPanel[data-fx-panel]') as NodeListOf<HTMLElement>).forEach((panel) => {
     panel.innerHTML = '';
     panelMap.set(panel.dataset.fxPanel!, panel);
   });
@@ -379,7 +378,7 @@ export function renderSliders() {
 // ---- Initial tag form fields IIFE ----
 export function tagFormFields() {
   let n = 0;
-  document.querySelectorAll('input,select,textarea').forEach((el: HTMLElement) => {
+  (document.querySelectorAll('input,select,textarea') as NodeListOf<HTMLElement>).forEach((el) => {
     if ((el as HTMLInputElement).type === 'file') return;
     if (!el.id) {
       if (el.dataset && el.dataset.fx) el.id = `fx_${el.dataset.fx}`;

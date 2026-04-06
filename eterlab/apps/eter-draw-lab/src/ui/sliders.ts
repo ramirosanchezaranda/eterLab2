@@ -1,6 +1,6 @@
-// @ts-nocheck
 // eter-draw-lab — slider helper + refresh UI functions
 
+import * as THREE from "three";
 import { slidersMat, slidersDof, slidersLight, slidersExtrude, slidersSmooth,
          matColorEl, bgColorEl, smoothOnEl } from "./dom";
 import { selected } from "../core/objects";
@@ -8,15 +8,25 @@ import { scene, backPlate, dof, bokehPass, key, fill, rim, amb, shadowCatcherMat
 import { firstPhysicalMaterial } from "../core/materials";
 import { draw, drawOverlayAll } from "../core/draw";
 
+interface SliderConfig {
+  label: string;
+  min: number;
+  max: number;
+  step: number;
+  get: () => number;
+  set: (v: number) => void;
+  fmt?: (v: number) => string;
+}
+
 // ── Generic slider builder ────────────────────────
-export function addSlider(container, { label, min, max, step, get, set, fmt = (v) => v.toFixed(2) }) {
+export function addSlider(container: HTMLElement, { label, min, max, step, get, set, fmt = (v) => v.toFixed(2) }: SliderConfig) {
   const wrap = document.createElement("div"); wrap.className = "slider";
   const meta = document.createElement("div"); meta.className = "meta";
   const k = document.createElement("div"); k.className = "k"; k.textContent = label;
   const v = document.createElement("div"); v.className = "v"; v.textContent = fmt(get());
   meta.append(k, v);
   const r = document.createElement("input");
-  r.type = "range"; r.min = min; r.max = max; r.step = step; r.value = get();
+  r.type = "range"; r.min = String(min); r.max = String(max); r.step = String(step); r.value = String(get());
   r.oninput = () => { set(parseFloat(r.value)); v.textContent = fmt(get()); };
   wrap.append(meta, r);
   container.appendChild(wrap);
@@ -25,7 +35,7 @@ export function addSlider(container, { label, min, max, step, get, set, fmt = (v
 // ── Refresh functions ─────────────────────────────
 export function refreshMaterialUI() {
   slidersMat.innerHTML = "";
-  const m = firstPhysicalMaterial(selected);
+  const m = firstPhysicalMaterial(selected) as THREE.MeshPhysicalMaterial | null;
   if (!m) { slidersMat.innerHTML = `<div class="hint">Seleccioná un mesh para editar material.</div>`; return; }
 
   matColorEl.value = "#" + m.color.getHexString();
@@ -81,15 +91,15 @@ export function refreshAllUI() {
 
 // ── Input listeners (color / smooth toggle / bg) ──
 matColorEl.addEventListener("input", () => {
-  const m = firstPhysicalMaterial(selected);
+  const m = firstPhysicalMaterial(selected) as THREE.MeshPhysicalMaterial | null;
   if (!m) return;
   m.color.set(matColorEl.value);
   m.needsUpdate = true;
 });
 
 bgColorEl.addEventListener("input", () => {
-  scene.background.set(bgColorEl.value);
-  backPlate.material.color.set(bgColorEl.value);
+  (scene.background as THREE.Color).set(bgColorEl.value);
+  (backPlate.material as THREE.MeshStandardMaterial).color.set(bgColorEl.value);
 });
 
 smoothOnEl.addEventListener("change", () => {

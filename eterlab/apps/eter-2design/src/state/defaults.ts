@@ -1,4 +1,3 @@
-// @ts-nocheck
 // eter-2design — state defaults, state object, persistence
 // -------------------------------------------------------
 
