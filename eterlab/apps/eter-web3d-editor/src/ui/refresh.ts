@@ -29,7 +29,7 @@ export function initUISliders(
   _bloomPass: any,
   _caPass: any,
   _grainPass: any,
-  _deform: any
+  _deform: any,
 ) {
   // Inicializar cada panel de UI
   refreshMaterialUI();
@@ -49,7 +49,7 @@ export function refreshAllUI(
   presetKey: string,
   objPresetKey: string,
   presetListEl: HTMLSelectElement,
-  objPresetListEl: HTMLSelectElement
+  objPresetListEl: HTMLSelectElement,
 ) {
   refreshMaterialUI();
   refreshDeformUI();

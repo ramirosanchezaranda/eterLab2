@@ -1,15 +1,44 @@
 // eter-2design — state defaults, state object, persistence
 // -------------------------------------------------------
 
-export const STORAGE_KEY = 'eter-2design-v2';
-export const THEME_KEY = 'eter-2design-theme';
+export const STORAGE_KEY = "eter-2design-v2";
+export const THEME_KEY = "eter-2design-theme";
 
 export const defaults = {
   toggles: {
     // base
-    stippling: 0, dots: 0, patterns: 0, edge: 0, distort: 0, displace: 0, dither: 0, recolor: 0, crt: 0, ascii: 0,
+    stippling: 0,
+    dots: 0,
+    patterns: 0,
+    edge: 0,
+    distort: 0,
+    displace: 0,
+    dither: 0,
+    recolor: 0,
+    crt: 0,
+    ascii: 0,
     // advanced
-    feedback: 0, curl: 0, advect: 0, halftone: 0, film: 0, analog: 0, ca: 0, bloom: 0, portal: 0, refract: 0, glitch: 0, fog: 0, lut: 0, dof: 0, taa: 0, disp: 0, glassWet: 0, glassFrost: 0, glassPattern: 0, glassLens: 0, glassMelt: 0
+    feedback: 0,
+    curl: 0,
+    advect: 0,
+    halftone: 0,
+    film: 0,
+    analog: 0,
+    ca: 0,
+    bloom: 0,
+    portal: 0,
+    refract: 0,
+    glitch: 0,
+    fog: 0,
+    lut: 0,
+    dof: 0,
+    taa: 0,
+    disp: 0,
+    glassWet: 0,
+    glassFrost: 0,
+    glassPattern: 0,
+    glassLens: 0,
+    glassMelt: 0,
   },
   params: {
     // global
@@ -95,17 +124,33 @@ export const defaults = {
     disp_amount: 0.0,
 
     // ---- glass ----
-    gw_amount: 0.0, gw_size: 0.0, gw_density: 0.0, gw_refract: 0.0, gw_blur: 0.0,
-    gf_amount: 0.0, gf_scale: 0.0, gf_blur: 0.0, gf_edge: 0.0,
-    gp_amount: 0.0, gp_scale: 0.0, gp_depth: 0.0, gp_rot: 0.0,
-    lens_amount: 0.0, lens_power: 0.0, lens_thick: 0.0, lens_disp: 0.0,
-    gm_amount: 0.0, gm_flow: 0.0, gm_chaos: 0.0, gm_blur: 0.0
-  }
+    gw_amount: 0.0,
+    gw_size: 0.0,
+    gw_density: 0.0,
+    gw_refract: 0.0,
+    gw_blur: 0.0,
+    gf_amount: 0.0,
+    gf_scale: 0.0,
+    gf_blur: 0.0,
+    gf_edge: 0.0,
+    gp_amount: 0.0,
+    gp_scale: 0.0,
+    gp_depth: 0.0,
+    gp_rot: 0.0,
+    lens_amount: 0.0,
+    lens_power: 0.0,
+    lens_thick: 0.0,
+    lens_disp: 0.0,
+    gm_amount: 0.0,
+    gm_flow: 0.0,
+    gm_chaos: 0.0,
+    gm_blur: 0.0,
+  },
 };
 
 export const state = {
   paused: false,
-  viewMode: 'editorial' as 'raw' | 'editorial',
+  viewMode: "editorial" as "raw" | "editorial",
   autoQuality: true,
   pins: [] as { x: number; y: number }[],
   pinDrag: -1,
@@ -113,7 +158,7 @@ export const state = {
   pinNew: [0, 0] as [number, number],
   mouse: [0.5, 0.5] as [number, number],
   toggles: JSON.parse(JSON.stringify(defaults.toggles)),
-  params: JSON.parse(JSON.stringify(defaults.params))
+  params: JSON.parse(JSON.stringify(defaults.params)),
 };
 
 // Track whether user already has a saved session
@@ -130,14 +175,17 @@ export function loadState() {
       state.params = { ...state.params, ...obj.params };
     }
   } catch (e) {
-    console.warn('[eter-2design] Failed to load state from localStorage:', e);
+    console.warn("[eter-2design] Failed to load state from localStorage:", e);
   }
 }
 
 export function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ toggles: state.toggles, params: state.params }));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ toggles: state.toggles, params: state.params }),
+    );
   } catch (e) {
-    console.warn('[eter-2design] Failed to save state to localStorage:', e);
+    console.warn("[eter-2design] Failed to save state to localStorage:", e);
   }
 }

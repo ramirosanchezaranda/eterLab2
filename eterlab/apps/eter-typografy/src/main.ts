@@ -1,18 +1,24 @@
 // ── ETER Typografy — Orquestador ──
 
-import './styles/base.css';
+import "./styles/base.css";
 
-import { Clock } from 'three';
+import { Clock } from "three";
 
-import { canvas, statusText } from './ui/dom';
-import { bindControls } from './ui/controls';
-import { refreshAllUI, refreshTextUI, refreshMaterialUI, refreshPostUI, applyBG } from './ui/panels';
-import { setOnSelectionChange, setupSelectionPicking, addGlassCard } from './core/objects';
-import { addMetaballs, updateMetaballs } from './core/metaballs';
-import { updateLiquidUniforms } from './core/materials';
-import { composer, grainPass, resizePost } from './core/post';
-import { scene, camera, renderer, orbit } from './core/scene';
-import { appState } from './state/app';
+import { canvas, statusText } from "./ui/dom";
+import { bindControls } from "./ui/controls";
+import {
+  refreshAllUI,
+  refreshTextUI,
+  refreshMaterialUI,
+  refreshPostUI,
+  applyBG,
+} from "./ui/panels";
+import { setOnSelectionChange, setupSelectionPicking, addGlassCard } from "./core/objects";
+import { addMetaballs, updateMetaballs } from "./core/metaballs";
+import { updateLiquidUniforms } from "./core/materials";
+import { composer, grainPass, resizePost } from "./core/post";
+import { scene, camera, renderer, orbit } from "./core/scene";
+import { appState } from "./state/app";
 
 setOnSelectionChange(() => {
   refreshMaterialUI();
@@ -37,7 +43,7 @@ function resize(): void {
   resizePost(w, h);
   statusText.textContent = `WebGL: OK | ${w}×${h}`;
 }
-window.addEventListener('resize', resize);
+window.addEventListener("resize", resize);
 resize();
 
 const clock = new Clock();

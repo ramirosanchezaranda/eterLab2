@@ -34,7 +34,7 @@ export const params = {
 
   // shape
   shapeType: 0,
-  shapeSize: 0.70,
+  shapeSize: 0.7,
   shapeRound: 0.18,
   torusR1: 0.55,
   torusR2: 0.18,
@@ -46,12 +46,12 @@ export const params = {
   pinGlobal: 0.55,
   pinFalloff: 2.25,
   defaultPinRadius: 0.45,
-  defaultPinWeight: 1.00,
+  defaultPinWeight: 1.0,
 
   // light
   lightYaw: 0.65,
   lightElev: 0.95,
-  lightPower: 1.20,
+  lightPower: 1.2,
 };
 
 export type Params = typeof params;

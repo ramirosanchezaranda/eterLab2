@@ -1,10 +1,10 @@
 // ── Helpers de UI: slider genérico, utilidades ──
 
-import { Color } from 'three';
-import { params, type ParamKey } from '../state/params';
+import { Color } from "three";
+import { params, type ParamKey } from "../state/params";
 
 type NumericParamKey = {
-  [K in ParamKey]: typeof params[K] extends number ? K : never;
+  [K in ParamKey]: (typeof params)[K] extends number ? K : never;
 }[ParamKey];
 
 export interface SliderConfig {
@@ -25,19 +25,19 @@ export interface SliderConfig {
 export function addSlider(container: HTMLElement, cfg: SliderConfig): void {
   const { key, label, min, max, step, fmt, onInput, tip } = cfg;
 
-  const wrap = document.createElement('div');
-  wrap.className = 'slider';
+  const wrap = document.createElement("div");
+  wrap.className = "slider";
   if (tip) wrap.title = tip;
 
-  const meta = document.createElement('div');
-  meta.className = 'meta';
+  const meta = document.createElement("div");
+  meta.className = "meta";
 
-  const k = document.createElement('div');
-  k.className = 'k';
+  const k = document.createElement("div");
+  k.className = "k";
   k.textContent = label;
 
-  const v = document.createElement('div');
-  v.className = 'v';
+  const v = document.createElement("div");
+  v.className = "v";
 
   const format = fmt || ((x: number) => (Math.abs(x) >= 10 ? x.toFixed(1) : x.toFixed(3)));
   v.textContent = format(params[key] as number);
@@ -45,14 +45,14 @@ export function addSlider(container: HTMLElement, cfg: SliderConfig): void {
   meta.appendChild(k);
   meta.appendChild(v);
 
-  const r = document.createElement('input');
-  r.type = 'range';
+  const r = document.createElement("input");
+  r.type = "range";
   r.min = String(min);
   r.max = String(max);
   r.step = String(step);
   r.value = String(params[key]);
 
-  r.addEventListener('input', () => {
+  r.addEventListener("input", () => {
     params[key] = parseFloat(r.value);
     v.textContent = format(params[key] as number);
     if (onInput) onInput(params[key] as number);
@@ -65,7 +65,7 @@ export function addSlider(container: HTMLElement, cfg: SliderConfig): void {
 
 /** Vacía un elemento DOM */
 export function clearEl(el: HTMLElement): void {
-  el.innerHTML = '';
+  el.innerHTML = "";
 }
 
 /** Convierte hex (#rrggbb) a [r,g,b] en rango 0-1 */

@@ -27,7 +27,7 @@ export function setSelected(obj: THREE.Object3D | null, scene: THREE.Scene) {
     transform.attach(obj);
   }
 
-  selName.textContent = obj ? (obj.name || obj.type) : "—";
+  selName.textContent = obj ? obj.name || obj.type : "—";
   refreshLayers(scene);
 }
 
@@ -47,7 +47,7 @@ export function raycastSelect(
   e: PointerEvent,
   scene: THREE.Scene,
   camera: THREE.Camera,
-  ground: THREE.Object3D
+  ground: THREE.Object3D,
 ) {
   if ((transform as any).dragging) return;
   if (e.shiftKey) return;
@@ -56,18 +56,20 @@ export function raycastSelect(
   const rect = canvas.getBoundingClientRect();
   const mouse = new THREE.Vector2(
     ((e.clientX - rect.left) / rect.width) * 2 - 1,
-    -(((e.clientY - rect.top) / rect.height) * 2 - 1)
+    -(((e.clientY - rect.top) / rect.height) * 2 - 1),
   );
 
   const raycaster = new THREE.Raycaster();
   raycaster.setFromCamera(mouse, camera);
-  const hits = raycaster.intersectObjects(scene.children, true)
-    .filter((h: THREE.Intersection) =>
-      h.object &&
-      (h.object as any).isMesh &&
-      h.object !== ground &&
-      !h.object.userData?._neverSelect &&
-      !isInTransformGizmo(h.object)
+  const hits = raycaster
+    .intersectObjects(scene.children, true)
+    .filter(
+      (h: THREE.Intersection) =>
+        h.object &&
+        (h.object as any).isMesh &&
+        h.object !== ground &&
+        !h.object.userData?._neverSelect &&
+        !isInTransformGizmo(h.object),
     );
 
   if (hits.length) {
@@ -91,7 +93,7 @@ export function handleSelectionShortcuts(
   _ground: THREE.Object3D,
   togglePause: () => void,
   deleteSelected: () => void,
-  isTypingTarget: (el: Element | null) => boolean
+  isTypingTarget: (el: Element | null) => boolean,
 ) {
   if (e.code === "Space") {
     if (isTypingTarget(document.activeElement)) return;
@@ -135,13 +137,13 @@ export function deleteSelected(scene: THREE.Scene) {
  */
 export function frameSelected(camera: THREE.PerspectiveCamera, orbit: any) {
   if (!selected) return;
-  
+
   const box = new THREE.Box3().setFromObject(selected);
   const center = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
   const maxDim = Math.max(size.x, size.y, size.z);
   const dist = maxDim / Math.tan((camera.fov * Math.PI) / 360);
-  
+
   const dir = camera.position.clone().sub(center).normalize();
   camera.position.copy(center.clone().add(dir.multiplyScalar(dist * 1.5)));
   orbit.target.copy(center);

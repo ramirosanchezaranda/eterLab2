@@ -2,8 +2,18 @@
 
 import { canvas, fileImportPreset } from "./dom";
 import { floor } from "../core/scene";
-import { selected, addSphere, addPlane, addBox, addTorus, addCapsule,
-         deleteSelected, frameSelected, setToolMode, toolMode } from "../core/objects";
+import {
+  selected,
+  addSphere,
+  addPlane,
+  addBox,
+  addTorus,
+  addCapsule,
+  deleteSelected,
+  frameSelected,
+  setToolMode,
+  toolMode,
+} from "../core/objects";
 import { applyMaterialPreset, matRobotClean, matGlass, matChrome } from "../core/materials";
 import { draw, drawOverlayAll, create3DFromCurrentStroke } from "../core/draw";
 import { savePreset, exportPresetJSON, importPresetJSON, clearAllPresets } from "../core/presets";
@@ -19,9 +29,12 @@ export function bindButtons() {
   document.getElementById("btnFrame")!.onclick = frameSelected;
 
   // Materials
-  document.getElementById("matRobot")!.onclick = () => applyMaterialPreset(matRobotClean, selected, refreshAllUI);
-  document.getElementById("matGlass")!.onclick  = () => applyMaterialPreset(matGlass, selected, refreshAllUI);
-  document.getElementById("matChrome")!.onclick = () => applyMaterialPreset(matChrome, selected, refreshAllUI);
+  document.getElementById("matRobot")!.onclick = () =>
+    applyMaterialPreset(matRobotClean, selected, refreshAllUI);
+  document.getElementById("matGlass")!.onclick = () =>
+    applyMaterialPreset(matGlass, selected, refreshAllUI);
+  document.getElementById("matChrome")!.onclick = () =>
+    applyMaterialPreset(matChrome, selected, refreshAllUI);
 
   // Tabs
   document.querySelectorAll(".tab").forEach((btn) => {
@@ -34,9 +47,14 @@ export function bindButtons() {
   });
 
   // Draw tools
-  document.getElementById("btnDrawMode")!.onclick = () => setToolMode(toolMode === "draw" ? "select" : "draw");
-  document.getElementById("btnEditMode")!.onclick = () => setToolMode(toolMode === "edit" ? "select" : "edit");
-  document.getElementById("btnClearStroke")!.onclick = () => { draw.points = []; drawOverlayAll(); };
+  document.getElementById("btnDrawMode")!.onclick = () =>
+    setToolMode(toolMode === "draw" ? "select" : "draw");
+  document.getElementById("btnEditMode")!.onclick = () =>
+    setToolMode(toolMode === "edit" ? "select" : "edit");
+  document.getElementById("btnClearStroke")!.onclick = () => {
+    draw.points = [];
+    drawOverlayAll();
+  };
   document.getElementById("btnCreate3D")!.onclick = create3DFromCurrentStroke;
 
   // Shape tools
@@ -44,14 +62,20 @@ export function bindButtons() {
   document.getElementById("btnAddTorus")!.onclick = addTorus;
   document.getElementById("btnAddCapsule")!.onclick = addCapsule;
 
-  document.getElementById("btnToggleShadow")!.onclick = () => { floor.visible = !floor.visible; };
-  document.getElementById("btnFloorUp")!.onclick   = () => { floor.position.y += 0.05; };
-  document.getElementById("btnFloorDown")!.onclick = () => { floor.position.y -= 0.05; };
+  document.getElementById("btnToggleShadow")!.onclick = () => {
+    floor.visible = !floor.visible;
+  };
+  document.getElementById("btnFloorUp")!.onclick = () => {
+    floor.position.y += 0.05;
+  };
+  document.getElementById("btnFloorDown")!.onclick = () => {
+    floor.position.y -= 0.05;
+  };
 
   // Presets tools
-  document.getElementById("btnSavePreset")!.onclick   = savePreset;
-  document.getElementById("btnExportPreset")!.onclick  = exportPresetJSON;
-  document.getElementById("btnClearPresets")!.onclick   = clearAllPresets;
+  document.getElementById("btnSavePreset")!.onclick = savePreset;
+  document.getElementById("btnExportPreset")!.onclick = exportPresetJSON;
+  document.getElementById("btnClearPresets")!.onclick = clearAllPresets;
   fileImportPreset.addEventListener("change", () => {
     const f = fileImportPreset.files?.[0];
     if (!f) return;

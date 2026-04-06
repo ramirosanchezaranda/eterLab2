@@ -14,14 +14,17 @@ import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
  * Convierte un MarchingCubes en un mesh exportable.
  */
 function marchingCubesToMesh(mc: MarchingCubes): THREE.Mesh | null {
-  const geom = (typeof (mc as any).generateBufferGeometry === "function")
-    ? (mc as any).generateBufferGeometry()
-    : (mc.geometry?.clone?.() ?? null);
+  const geom =
+    typeof (mc as any).generateBufferGeometry === "function"
+      ? (mc as any).generateBufferGeometry()
+      : (mc.geometry?.clone?.() ?? null);
   if (!geom) return null;
 
   const material = Array.isArray(mc.material)
     ? mc.material.map((m: any) => (typeof m.clone === "function" ? m.clone() : m))
-    : (typeof mc.material.clone === "function" ? mc.material.clone() : mc.material);
+    : typeof mc.material.clone === "function"
+      ? mc.material.clone()
+      : mc.material;
   const mesh = new THREE.Mesh(geom, material);
   mesh.position.copy(mc.position);
   mesh.quaternion.copy(mc.quaternion);
@@ -76,8 +79,11 @@ export function exportGLB(getSelectableRoots: () => any[]) {
         alert("GLB export failed: result is not a binary buffer.");
       }
     },
-    (err) => { console.error(err); alert("Error exportando GLB."); },
-    { binary: true }
+    (err) => {
+      console.error(err);
+      alert("Error exportando GLB.");
+    },
+    { binary: true },
   );
 }
 export function exportPNG(canvas: HTMLCanvasElement) {
@@ -100,7 +106,9 @@ export function startRecording(canvas: HTMLCanvasElement) {
   if (!MediaRecorder.isTypeSupported(mime)) mime = "video/webm;codecs=vp8";
   mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
   chunks = [];
-  mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+  mediaRecorder.ondataavailable = (e) => {
+    if (e.data.size > 0) chunks.push(e.data);
+  };
   mediaRecorder.onstop = () => {
     const blob = new Blob(chunks, { type: "video/webm" });
     const url = URL.createObjectURL(blob);
@@ -124,7 +132,12 @@ export function stopRecording() {
 /**
  * Asocia los botones de exportación a sus handlers.
  */
-export function setupExportUI(canvas: HTMLCanvasElement, btnPng: HTMLElement, btnRec: HTMLButtonElement, btnStop: HTMLButtonElement) {
+export function setupExportUI(
+  canvas: HTMLCanvasElement,
+  btnPng: HTMLElement,
+  btnRec: HTMLButtonElement,
+  btnStop: HTMLButtonElement,
+) {
   btnPng.addEventListener("click", () => exportPNG(canvas));
   btnRec.addEventListener("click", () => {
     startRecording(canvas);
@@ -144,8 +157,8 @@ export function initExportHandlers(
   _renderer: THREE.WebGLRenderer,
   _scene: THREE.Scene,
   _camera: THREE.Camera,
-  _composer: unknown
+  _composer: unknown,
 ) {
   // Stub function - handlers de exportación se pueden implementar aquí
-  console.log('✅ Export handlers initialized');
+  console.log("✅ Export handlers initialized");
 }

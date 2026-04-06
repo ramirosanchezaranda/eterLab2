@@ -24,7 +24,9 @@ export const draw = {
 
 let isDrawing = false;
 export let dragPointIndex = -1;
-export function resetDragPoint() { dragPointIndex = -1; }
+export function resetDragPoint() {
+  dragPointIndex = -1;
+}
 
 // ── Overlay resize / clear / draw ─────────────────
 export function resizeOverlay() {
@@ -63,7 +65,7 @@ export function drawOverlayAll() {
       const p = draw.points[i];
       const r = draw.editPointRadius * dpr * 0.65;
       octx.beginPath();
-      octx.fillStyle = (i === dragPointIndex) ? "rgba(0,0,0,0.9)" : "rgba(0,0,0,0.75)";
+      octx.fillStyle = i === dragPointIndex ? "rgba(0,0,0,0.9)" : "rgba(0,0,0,0.75)";
       octx.arc(p.x, p.y, r, 0, Math.PI * 2);
       octx.fill();
 
@@ -106,9 +108,13 @@ function pickPointIndex(x, y) {
   let bestD = Infinity;
   for (let i = 0; i < draw.points.length; i++) {
     const p = draw.points[i];
-    const dx = x - p.x, dy = y - p.y;
+    const dx = x - p.x,
+      dy = y - p.y;
     const d = dx * dx + dy * dy;
-    if (d < r2 && d < bestD) { bestD = d; best = i; }
+    if (d < r2 && d < bestD) {
+      bestD = d;
+      best = i;
+    }
   }
   return best;
 }
@@ -141,7 +147,8 @@ overlay.addEventListener("pointermove", (e) => {
     const last = draw.points[draw.points.length - 1];
     const dpr = window.devicePixelRatio || 1;
     const minDist = 3 * dpr;
-    const dx = p.x - last.x, dy = p.y - last.y;
+    const dx = p.x - last.x,
+      dy = p.y - last.y;
     if (dx * dx + dy * dy < minDist * minDist) return;
     draw.points.push(p);
     drawOverlayAll();
@@ -158,13 +165,17 @@ overlay.addEventListener("pointermove", (e) => {
 overlay.addEventListener("pointerup", (e) => {
   if (toolMode === "draw") {
     isDrawing = false;
-    try { overlay.releasePointerCapture(e.pointerId); } catch {}
+    try {
+      overlay.releasePointerCapture(e.pointerId);
+    } catch {}
     drawOverlayAll();
     return;
   }
   if (toolMode === "edit") {
     if (dragPointIndex >= 0) {
-      try { overlay.releasePointerCapture(e.pointerId); } catch {}
+      try {
+        overlay.releasePointerCapture(e.pointerId);
+      } catch {}
     }
     dragPointIndex = -1;
     drawOverlayAll();
@@ -202,7 +213,8 @@ export function makeExtrudeMeshFromOverlayPoints(overlayPts) {
   });
 
   if (draw.closed) {
-    const first = pts2[0], last = pts2[pts2.length - 1];
+    const first = pts2[0],
+      last = pts2[pts2.length - 1];
     if (first.distanceTo(last) > 0.0001) pts2.push(first.clone());
   }
 

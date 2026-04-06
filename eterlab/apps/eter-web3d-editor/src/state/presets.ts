@@ -8,7 +8,11 @@
  */
 
 export function getStore(key: string): any {
-  try { return JSON.parse(localStorage.getItem(key) || "{}"); } catch { return {}; }
+  try {
+    return JSON.parse(localStorage.getItem(key) || "{}");
+  } catch {
+    return {};
+  }
 }
 export function setStore(key: string, obj: any) {
   localStorage.setItem(key, JSON.stringify(obj));
@@ -18,17 +22,21 @@ export function refreshPresetLists(
   presetKey: string,
   objPresetKey: string,
   presetListEl: HTMLSelectElement,
-  objPresetListEl: HTMLSelectElement
+  objPresetListEl: HTMLSelectElement,
 ) {
   const presets = getStore(presetKey);
   presetListEl.innerHTML = "";
   const names = Object.keys(presets).sort();
   if (!names.length) {
-    const opt = document.createElement("option"); opt.value = ""; opt.textContent = "—";
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "—";
     presetListEl.appendChild(opt);
   } else {
     for (const n of names) {
-      const opt = document.createElement("option"); opt.value = n; opt.textContent = n;
+      const opt = document.createElement("option");
+      opt.value = n;
+      opt.textContent = n;
       presetListEl.appendChild(opt);
     }
   }
@@ -37,11 +45,15 @@ export function refreshPresetLists(
   objPresetListEl.innerHTML = "";
   const onames = Object.keys(objp).sort();
   if (!onames.length) {
-    const opt = document.createElement("option"); opt.value = ""; opt.textContent = "—";
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "—";
     objPresetListEl.appendChild(opt);
   } else {
     for (const n of onames) {
-      const opt = document.createElement("option"); opt.value = n; opt.textContent = n;
+      const opt = document.createElement("option");
+      opt.value = n;
+      opt.textContent = n;
       objPresetListEl.appendChild(opt);
     }
   }
@@ -51,7 +63,7 @@ export function serializeMaterial(m: any) {
   if (!m || !m.isMeshPhysicalMaterial) return null;
   return {
     color: m.color.getHex(),
-    emissive: (m.emissive ? m.emissive.getHex() : 0x000000),
+    emissive: m.emissive ? m.emissive.getHex() : 0x000000,
     metalness: m.metalness ?? 0,
     roughness: m.roughness ?? 0.3,
     transmission: m.transmission ?? 0,
@@ -62,7 +74,7 @@ export function serializeMaterial(m: any) {
     clearcoatRoughness: m.clearcoatRoughness ?? 0,
     iridescence: m.iridescence ?? 0,
     iridescenceIOR: m.iridescenceIOR ?? 1.3,
-    iridescenceThicknessRange: m.iridescenceThicknessRange ?? [120, 420]
+    iridescenceThicknessRange: m.iridescenceThicknessRange ?? [120, 420],
   };
 }
 
@@ -90,18 +102,18 @@ export function serializeRootObject(
   root: any,
   deform: any,
   firstPhysicalMaterial: (obj: any) => any,
-  MarchingCubes: any
+  MarchingCubes: any,
 ) {
   const base: any = {
     name: root.name || root.type,
-    type: (root instanceof MarchingCubes) ? "metaballs" : "object",
+    type: root instanceof MarchingCubes ? "metaballs" : "object",
     position: root.position.toArray(),
     rotation: [root.rotation.x, root.rotation.y, root.rotation.z],
     scale: root.scale.toArray(),
     visible: root.userData.visible !== false,
     locked: !!root.userData.locked,
     material: serializeMaterial(firstPhysicalMaterial(root)),
-    deform: { ...deform }
+    deform: { ...deform },
   };
   if (root instanceof MarchingCubes) {
     base.metaballs = { isolation: root.isolation, balls: root.userData.balls || [] };
@@ -114,7 +126,7 @@ export function clearSceneObjects(
   transform: any,
   scene: any,
   selName: HTMLElement,
-  applySolo: () => void
+  applySolo: () => void,
 ) {
   const roots = getSelectableRoots();
   for (const o of roots) {
@@ -145,9 +157,9 @@ export function initPresetHandlers(
   _bloomPass: any,
   _caPass: any,
   _grainPass: any,
-  _deform: any
+  _deform: any,
 ) {
   // Esta función se puede expandir para manejar eventos de presets
   // Por ahora es un stub para evitar errores
-  console.log('✅ Preset handlers initialized');
+  console.log("✅ Preset handlers initialized");
 }

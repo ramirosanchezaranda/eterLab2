@@ -2,14 +2,14 @@
 // eter-draw-lab — Three.js renderer, scene, camera, lights, environment, controls, post-processing
 
 import * as THREE from "three";
-import { OrbitControls }    from "three/addons/controls/OrbitControls.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { TransformControls } from "three/addons/controls/TransformControls.js";
-import { EffectComposer }   from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass }       from "three/addons/postprocessing/RenderPass.js";
-import { BokehPass }        from "three/addons/postprocessing/BokehPass.js";
-import { ShaderPass }       from "three/addons/postprocessing/ShaderPass.js";
-import { FXAAShader }       from "three/addons/shaders/FXAAShader.js";
-import { RoomEnvironment }  from "three/addons/environments/RoomEnvironment.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { FXAAShader } from "three/addons/shaders/FXAAShader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { canvas, bgColorEl } from "../ui/dom";
 
 // ── Renderer ──────────────────────────────────────

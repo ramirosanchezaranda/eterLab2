@@ -5,7 +5,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 // SCENE PRESETS
 // ========================================
 
-export type ScenePreset = 'studio' | 'sunset' | 'night' | 'underwater' | 'neon' | 'minimal';
+export type ScenePreset = "studio" | "sunset" | "night" | "underwater" | "neon" | "minimal";
 
 export interface SceneConfig {
   background: THREE.Color | THREE.Texture;
@@ -31,7 +31,7 @@ const scenePresets: Record<ScenePreset, SceneConfig> = {
     fillLightIntensity: 0.8,
     backLightColor: 0xffffff,
     backLightIntensity: 0.6,
-    envIntensity: 1.8
+    envIntensity: 1.8,
   },
   sunset: {
     background: new THREE.Color(0x1a0a1a),
@@ -43,7 +43,7 @@ const scenePresets: Record<ScenePreset, SceneConfig> = {
     fillLightIntensity: 0.6,
     backLightColor: 0xff6622,
     backLightIntensity: 1.0,
-    envIntensity: 1.2
+    envIntensity: 1.2,
   },
   night: {
     background: new THREE.Color(0x050510),
@@ -55,7 +55,7 @@ const scenePresets: Record<ScenePreset, SceneConfig> = {
     fillLightIntensity: 0.4,
     backLightColor: 0x8866ff,
     backLightIntensity: 0.8,
-    envIntensity: 0.8
+    envIntensity: 0.8,
   },
   underwater: {
     background: new THREE.Color(0x001122),
@@ -67,7 +67,7 @@ const scenePresets: Record<ScenePreset, SceneConfig> = {
     fillLightIntensity: 0.5,
     backLightColor: 0x00ffff,
     backLightIntensity: 0.4,
-    envIntensity: 1.0
+    envIntensity: 1.0,
   },
   neon: {
     background: new THREE.Color(0x0a0a0a),
@@ -79,7 +79,7 @@ const scenePresets: Record<ScenePreset, SceneConfig> = {
     fillLightIntensity: 1.5,
     backLightColor: 0xffff00,
     backLightIntensity: 1.0,
-    envIntensity: 1.5
+    envIntensity: 1.5,
   },
   minimal: {
     background: new THREE.Color(0xffffff),
@@ -91,11 +91,11 @@ const scenePresets: Record<ScenePreset, SceneConfig> = {
     fillLightIntensity: 0.6,
     backLightColor: 0xffffff,
     backLightIntensity: 0.4,
-    envIntensity: 1.0
-  }
+    envIntensity: 1.0,
+  },
 };
 
-let currentPreset: ScenePreset = 'studio';
+let currentPreset: ScenePreset = "studio";
 
 export function getCurrentScenePreset(): ScenePreset {
   return currentPreset;
@@ -108,17 +108,17 @@ export function getScenePresetNames(): ScenePreset[] {
 export function createScene(bgColor: string, renderer: THREE.WebGLRenderer) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(bgColor);
-  
+
   // Environment de ALTA CALIDAD (como Spline)
   const pmrem = new THREE.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
-  
+
   const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environment = envTex;
   // `environmentIntensity` no es parte del tipo THREE.Scene en r160.
   // Lo guardamos como propiedad custom para que UI/presets puedan usarlo.
   (scene as any).environmentIntensity = 1.8;
-  
+
   // Key Light - Luz principal direccional
   const keyL = new THREE.DirectionalLight(0xffffff, 2.0);
   keyL.position.set(4, 6, 4);
@@ -129,24 +129,24 @@ export function createScene(bgColor: string, renderer: THREE.WebGLRenderer) {
   keyL.shadow.camera.far = 50;
   keyL.shadow.radius = 2;
   keyL.shadow.bias = -0.0001;
-  
+
   // Fill Light - Luz de relleno más suave
   const fillL = new THREE.DirectionalLight(0xffffff, 0.8);
   fillL.position.set(-4, 3, -2);
-  
+
   // Back Light - Luz de contorno/rim
   const backL = new THREE.DirectionalLight(0xffffff, 0.6);
   backL.position.set(0, 4, -6);
-  
+
   // Ambient Light - Luz ambiente suave
   const ambL = new THREE.AmbientLight(0xffffff, 0.5);
-  
+
   // Hemisphere Light - Para mayor realismo
   const hemiL = new THREE.HemisphereLight(0xffffff, 0x444444, 0.4);
   hemiL.position.set(0, 10, 0);
-  
+
   scene.add(keyL, fillL, backL, ambL, hemiL);
-  
+
   // Ground con material reflectivo sutil
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(50, 50),
@@ -154,8 +154,8 @@ export function createScene(bgColor: string, renderer: THREE.WebGLRenderer) {
       color: new THREE.Color(bgColor),
       roughness: 0.8,
       metalness: 0.1,
-      envMapIntensity: 0.3
-    })
+      envMapIntensity: 0.3,
+    }),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -1.0;
@@ -164,12 +164,12 @@ export function createScene(bgColor: string, renderer: THREE.WebGLRenderer) {
   ground.userData._neverSelect = true;
   ground.userData._neverExport = true;
   scene.add(ground);
-  
+
   // Referencias
   (scene as any)._ground = ground;
   (scene as any)._lights = { keyL, fillL, backL, ambL, hemiL };
   (scene as any)._pmrem = pmrem;
-  
+
   return scene;
 }
 
@@ -179,17 +179,17 @@ export function createScene(bgColor: string, renderer: THREE.WebGLRenderer) {
 export function applyScenePreset(
   scene: THREE.Scene,
   preset: ScenePreset,
-  _renderer?: THREE.WebGLRenderer
+  _renderer?: THREE.WebGLRenderer,
 ): void {
   const config = scenePresets[preset];
   if (!config) return;
-  
+
   currentPreset = preset;
-  
+
   // Background
   scene.background = config.background;
   (scene as any).environmentIntensity = config.envIntensity;
-  
+
   // Actualizar luces
   const lights = (scene as any)._lights;
   if (lights) {
@@ -210,15 +210,15 @@ export function applyScenePreset(
       lights.backL.intensity = config.backLightIntensity;
     }
   }
-  
+
   // Actualizar ground
   const ground = (scene as any)._ground;
   if (ground?.material) {
     (ground.material as THREE.MeshPhysicalMaterial).color.copy(
-      config.background instanceof THREE.Color ? config.background : new THREE.Color(0x1a1a2e)
+      config.background instanceof THREE.Color ? config.background : new THREE.Color(0x1a1a2e),
     );
   }
-  
+
   console.log(`🎬 Scene preset aplicado: ${preset.toUpperCase()}`);
 }
 
@@ -229,20 +229,20 @@ export function setGradientBackground(
   scene: THREE.Scene,
   topColor: number,
   bottomColor: number,
-  _renderer: THREE.WebGLRenderer
+  _renderer: THREE.WebGLRenderer,
 ): void {
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = 2;
   canvas.height = 512;
-  const ctx = canvas.getContext('2d')!;
-  
+  const ctx = canvas.getContext("2d")!;
+
   const gradient = ctx.createLinearGradient(0, 0, 0, 512);
   gradient.addColorStop(0, new THREE.Color(topColor).getStyle());
   gradient.addColorStop(1, new THREE.Color(bottomColor).getStyle());
-  
+
   ctx.fillStyle = gradient;
   ctx.fillRect(0, 0, 2, 512);
-  
+
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   scene.background = texture;

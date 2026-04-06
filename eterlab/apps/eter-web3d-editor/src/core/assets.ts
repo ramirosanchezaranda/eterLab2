@@ -7,7 +7,7 @@ import { refreshLayers } from "../ui/layers";
 export function setupGLBImport(
   scene: THREE.Scene,
   fileInput: HTMLInputElement,
-  frameSelected: () => void
+  frameSelected: () => void,
 ) {
   const loader = new GLTFLoader();
 
@@ -37,7 +37,7 @@ export function setupGLBImport(
                 metalness: m.metalness ?? 0.0,
                 roughness: m.roughness ?? 0.35,
                 transmission: 0.0,
-                envMapIntensity: 1.0
+                envMapIntensity: 1.0,
               });
               n.material = phys;
             }
@@ -53,7 +53,7 @@ export function setupGLBImport(
       (err) => {
         console.error(err);
         alert("No se pudo cargar el GLB/GLTF.");
-      }
+      },
     );
   });
 }

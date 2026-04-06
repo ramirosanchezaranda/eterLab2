@@ -1,13 +1,13 @@
 // ── Post-processing pipeline ──
 
-import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { FXAAShader } from "three/addons/shaders/FXAAShader.js";
 
-import { renderer, scene, camera } from './scene';
+import { renderer, scene, camera } from "./scene";
 
 export const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
@@ -20,7 +20,8 @@ composer.addPass(fxaaPass);
 
 const ChromAberrationShader = {
   uniforms: { tDiffuse: { value: null }, uAmount: { value: 0.0018 }, uAngle: { value: 0.0 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} ',
+  vertexShader:
+    "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} ",
   fragmentShader: `
     uniform sampler2D tDiffuse; uniform float uAmount; uniform float uAngle; varying vec2 vUv;
     void main(){
@@ -33,8 +34,14 @@ export const caPass = new ShaderPass(ChromAberrationShader as any);
 composer.addPass(caPass);
 
 const GrainShader = {
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uAmount: { value: 0.012 }, uScale: { value: 1100.0 } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} ',
+  uniforms: {
+    tDiffuse: { value: null },
+    uTime: { value: 0 },
+    uAmount: { value: 0.012 },
+    uScale: { value: 1100.0 },
+  },
+  vertexShader:
+    "varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);} ",
   fragmentShader: `
     precision highp float;
     uniform sampler2D tDiffuse; uniform float uTime; uniform float uAmount; uniform float uScale; varying vec2 vUv;
@@ -51,7 +58,7 @@ composer.addPass(grainPass);
 
 export function resizePost(w: number, h: number): void {
   composer.setSize(w, h);
-  fxaaPass.material.uniforms['resolution'].value.set(
+  fxaaPass.material.uniforms["resolution"].value.set(
     1 / (w * renderer.getPixelRatio()),
     1 / (h * renderer.getPixelRatio()),
   );

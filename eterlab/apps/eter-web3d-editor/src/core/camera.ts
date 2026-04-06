@@ -21,25 +21,23 @@ export function createCamera() {
  * @param obj Objeto a encuadrar (THREE.Object3D)
  * @param camera Cámara de la escena (THREE.PerspectiveCamera)
  * @param orbit Instancia de OrbitControls
- * 
+ *
  * NOTA: Esta función recibe el objeto como parámetro, a diferencia de
  * frameSelected en selection.ts que usa la variable global 'selected'
  */
 export function frameObject(
   obj: THREE.Object3D | null,
   camera: THREE.PerspectiveCamera,
-  orbit: OrbitControls
+  orbit: OrbitControls,
 ) {
   if (!obj) return;
   const box = new THREE.Box3().setFromObject(obj);
   const size = box.getSize(new THREE.Vector3()).length();
   const center = box.getCenter(new THREE.Vector3());
   orbit.target.copy(center);
-  camera.position.copy(center).add(
-    new THREE.Vector3(1, 0.6, 1)
-      .normalize()
-      .multiplyScalar(Math.max(2.0, size * 1.2))
-  );
+  camera.position
+    .copy(center)
+    .add(new THREE.Vector3(1, 0.6, 1).normalize().multiplyScalar(Math.max(2.0, size * 1.2)));
   camera.near = Math.max(0.01, size / 100);
   camera.far = Math.max(50, size * 20);
   camera.updateProjectionMatrix();

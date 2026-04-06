@@ -16,18 +16,18 @@ import { quality } from "./quality";
 export function createImagePlane(
   texture: THREE.Texture,
   scene: THREE.Scene,
-  fileName: string
+  fileName: string,
 ): THREE.Mesh {
   const image = texture.image as HTMLImageElement;
   const aspectRatio = image.width / image.height;
-  
+
   const segments = quality.planeSegments * 2;
   const height = 2;
   const width = height * aspectRatio;
-  
+
   const geo = new THREE.PlaneGeometry(width, height, segments, segments);
   geo.computeVertexNormals();
-  
+
   const mat = new THREE.MeshPhysicalMaterial({
     map: texture,
     side: THREE.DoubleSide,
@@ -38,7 +38,7 @@ export function createImagePlane(
     clearcoat: 0.3,
     clearcoatRoughness: 0.2,
   });
-  
+
   const mesh = new THREE.Mesh(geo, mat);
   mesh.name = fileName.replace(/\.(png|jpg|jpeg|gif|webp|svg)$/i, "") || "ImagePlane";
   mesh.userData._rootSelectable = true;
@@ -47,16 +47,18 @@ export function createImagePlane(
   mesh.userData._qualitySegments = segments;
   mesh.userData._isImagePlane = true;
   mesh.userData._imageAspectRatio = aspectRatio;
-  
+
   mesh.position.set(0, 1, 0);
-  
+
   scene.add(mesh);
   patchMeshForDeform(mesh);
   setSelected(mesh, scene);
   refreshLayers(scene);
-  
-  console.log(`✅ ImagePlane creado - "${mesh.name}" (${image.width}x${image.height}) Segments: ${segments}x${segments}`);
-  
+
+  console.log(
+    `✅ ImagePlane creado - "${mesh.name}" (${image.width}x${image.height}) Segments: ${segments}x${segments}`,
+  );
+
   return mesh;
 }
 
@@ -66,31 +68,31 @@ export function createImagePlane(
 export function setupImageImport(
   scene: THREE.Scene,
   fileInput: HTMLInputElement,
-  frameSelected: () => void
+  frameSelected: () => void,
 ) {
   const loader = new THREE.TextureLoader();
-  
+
   fileInput.addEventListener("change", () => {
     const file = fileInput.files?.[0];
     if (!file) return;
-    
+
     if (!file.type.startsWith("image/")) {
       alert("Por favor selecciona un archivo de imagen válido.");
       return;
     }
-    
+
     const url = URL.createObjectURL(file);
-    
+
     loader.load(
       url,
       (texture) => {
         URL.revokeObjectURL(url);
-        
+
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.minFilter = THREE.LinearMipmapLinearFilter;
         texture.magFilter = THREE.LinearFilter;
         texture.anisotropy = 16;
-        
+
         createImagePlane(texture, scene, file.name);
         frameSelected();
       },
@@ -99,9 +101,9 @@ export function setupImageImport(
         console.error("Error cargando imagen:", err);
         URL.revokeObjectURL(url);
         alert("No se pudo cargar la imagen.");
-      }
+      },
     );
-    
+
     fileInput.value = "";
   });
 }
@@ -111,25 +113,25 @@ export function setupImageImport(
  */
 export function updateImagePlaneQuality(mesh: THREE.Mesh): void {
   if (!mesh.userData._isImagePlane) return;
-  
+
   const aspectRatio = mesh.userData._imageAspectRatio || 1;
   const oldSegments = mesh.userData._qualitySegments;
   const newSegments = quality.planeSegments * 2;
-  
+
   if (oldSegments === newSegments) return;
-  
+
   const height = 2;
   const width = height * aspectRatio;
-  
+
   const oldGeometry = mesh.geometry;
   const newGeometry = new THREE.PlaneGeometry(width, height, newSegments, newSegments);
   newGeometry.computeVertexNormals();
-  
+
   mesh.geometry = newGeometry;
   mesh.userData._qualitySegments = newSegments;
   oldGeometry.dispose();
-  
+
   patchMeshForDeform(mesh);
-  
+
   console.log(`🔄 ImagePlane "${mesh.name}" actualizado - Segments: ${newSegments}x${newSegments}`);
 }

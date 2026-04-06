@@ -7,7 +7,13 @@ import "./styles/base.css";
 import "./core/scene";
 
 // ── Wire callbacks before any UI init ───────────────
-import { setRefreshAllUI, addSphere, refreshLayers, setToolMode, setDrawCallbacks } from "./core/objects";
+import {
+  setRefreshAllUI,
+  addSphere,
+  refreshLayers,
+  setToolMode,
+  setDrawCallbacks,
+} from "./core/objects";
 import { setPresetsRefreshAllUI, renderPresetList } from "./core/presets";
 import { refreshAllUI } from "./ui/sliders";
 import { clearOverlay, drawOverlayAll, resetDragPoint } from "./core/draw";

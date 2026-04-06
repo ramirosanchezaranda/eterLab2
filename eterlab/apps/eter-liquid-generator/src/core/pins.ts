@@ -1,19 +1,23 @@
 // ── Sistema de pins: CRUD, mapping UV ↔ screen, overlay, push a uniforms ──
 
-import type { Pin } from '../state/params';
-import { params, MAX_PINS } from '../state/params';
-import { canvas, overlay, pinsListEl, pinSelLabel, btnDeletePin } from '../ui/dom';
-import { uniforms, uPins, uPinW, renderer } from './renderer';
+import type { Pin } from "../state/params";
+import { params, MAX_PINS } from "../state/params";
+import { canvas, overlay, pinsListEl, pinSelLabel, btnDeletePin } from "../ui/dom";
+import { uniforms, uPins, uPinW, renderer } from "./renderer";
 
 // ── Estado de pins ──
 export const pins: Pin[] = [];
 let _selectedPin = -1;
 
-export function getSelectedPin(): number { return _selectedPin; }
+export function getSelectedPin(): number {
+  return _selectedPin;
+}
 
 // Callback para notificar cambios de selección/pins al UI (ej. renderPinSliders)
 let _onPinChange: (() => void) | null = null;
-export function setOnPinChange(cb: () => void): void { _onPinChange = cb; }
+export function setOnPinChange(cb: () => void): void {
+  _onPinChange = cb;
+}
 
 // ── Coordinate mapping ──
 export function screenToUv(clientX: number, clientY: number) {
@@ -24,7 +28,7 @@ export function screenToUv(clientX: number, clientY: number) {
   const h = rect.height;
   const m = Math.min(w, h);
   const glX = x;
-  const glY = (h - y);
+  const glY = h - y;
   const uvx = (glX * 2 - w) / m;
   const uvy = (glY * 2 - h) / m;
   return { uvx, uvy, w, h, m, rect, x, y };
@@ -32,7 +36,8 @@ export function screenToUv(clientX: number, clientY: number) {
 
 export function uvToScreen(uvx: number, uvy: number) {
   const rect = canvas.getBoundingClientRect();
-  const w = rect.width, h = rect.height;
+  const w = rect.width,
+    h = rect.height;
   const m = Math.min(w, h);
   const glX = (uvx * m + w) * 0.5;
   const glY = (uvy * m + h) * 0.5;
@@ -49,42 +54,45 @@ export function pinLabel(i: number): string {
 
 // ── CRUD ──
 export function refreshPinsList(): void {
-  pinsListEl.innerHTML = '';
+  pinsListEl.innerHTML = "";
   if (!pins.length) {
     pinsListEl.innerHTML = `<div class="hint">No pins. (Ctrl+drag para crear)</div>`;
-    pinSelLabel.textContent = '—';
+    pinSelLabel.textContent = "—";
     btnDeletePin.disabled = true;
     return;
   }
-  btnDeletePin.disabled = (_selectedPin < 0);
+  btnDeletePin.disabled = _selectedPin < 0;
 
   for (let i = 0; i < pins.length; i++) {
-    const row = document.createElement('div');
-    row.className = 'pin' + (i === _selectedPin ? ' selected' : '');
-    row.title = 'Click para seleccionar. Ctrl+drag para mover.';
+    const row = document.createElement("div");
+    row.className = "pin" + (i === _selectedPin ? " selected" : "");
+    row.title = "Click para seleccionar. Ctrl+drag para mover.";
 
-    const label = document.createElement('div');
-    label.className = 'label';
+    const label = document.createElement("div");
+    label.className = "label";
     label.textContent = pinLabel(i);
 
-    const del = document.createElement('button');
-    del.className = 'iconbtn';
-    del.textContent = '×';
-    del.title = 'Borrar este pin';
-    del.onclick = (ev) => { ev.stopPropagation(); deletePin(i); };
+    const del = document.createElement("button");
+    del.className = "iconbtn";
+    del.textContent = "×";
+    del.title = "Borrar este pin";
+    del.onclick = (ev) => {
+      ev.stopPropagation();
+      deletePin(i);
+    };
 
     row.onclick = () => setSelectedPin(i);
     row.appendChild(label);
     row.appendChild(del);
     pinsListEl.appendChild(row);
   }
-  pinSelLabel.textContent = (_selectedPin >= 0) ? pinLabel(_selectedPin) : '—';
+  pinSelLabel.textContent = _selectedPin >= 0 ? pinLabel(_selectedPin) : "—";
 }
 
 export function setSelectedPin(i: number): void {
-  _selectedPin = (i >= 0 && i < pins.length) ? i : -1;
-  pinSelLabel.textContent = (_selectedPin >= 0) ? pinLabel(_selectedPin) : '—';
-  btnDeletePin.disabled = (_selectedPin < 0);
+  _selectedPin = i >= 0 && i < pins.length ? i : -1;
+  pinSelLabel.textContent = _selectedPin >= 0 ? pinLabel(_selectedPin) : "—";
+  btnDeletePin.disabled = _selectedPin < 0;
   refreshPinsList();
   _onPinChange?.();
 }
@@ -117,11 +125,11 @@ export function getNearestPinByScreen(clientX: number, clientY: number, maxPx = 
   const py = clientY - rect.top;
 
   let best = -1;
-  let bestD2 = (maxPx * maxPx);
+  let bestD2 = maxPx * maxPx;
   for (let i = 0; i < pins.length; i++) {
     const sc = uvToScreen(pins[i].x, pins[i].y);
-    const dx = (sc.x - px);
-    const dy = (sc.y - py);
+    const dx = sc.x - px;
+    const dy = sc.y - py;
     const d2 = dx * dx + dy * dy;
     if (d2 < bestD2) {
       bestD2 = d2;
@@ -138,7 +146,7 @@ export function buildActivePins(): number[] {
     score: Math.abs(p.w) * (p.r + 0.05),
   }));
   scored.sort((a, b) => b.score - a.score);
-  const active = scored.slice(0, MAX_PINS).map(s => s.i);
+  const active = scored.slice(0, MAX_PINS).map((s) => s.i);
 
   if (_selectedPin >= 0 && !active.includes(_selectedPin)) {
     active[active.length - 1] = _selectedPin;
@@ -165,10 +173,11 @@ export function pushPinsToUniforms(): void {
 
 // ── Overlay drawing (canvas 2D sobre el WebGL) ──
 export function drawOverlay(): void {
-  const ctx = overlay.getContext('2d');
+  const ctx = overlay.getContext("2d");
   if (!ctx) return;
   const rect = canvas.getBoundingClientRect();
-  const w = overlay.width, h = overlay.height;
+  const w = overlay.width,
+    h = overlay.height;
   ctx.clearRect(0, 0, w, h);
 
   const dpr = renderer.getPixelRatio();
@@ -185,20 +194,20 @@ export function drawOverlay(): void {
     ctx.beginPath();
     ctx.arc(x, y, rad, 0, Math.PI * 2);
 
-    const isSel = (i === _selectedPin);
-    ctx.strokeStyle = isSel ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.55)';
+    const isSel = i === _selectedPin;
+    ctx.strokeStyle = isSel ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.55)";
     ctx.lineWidth = isSel ? 2.5 * dpr : 1.5 * dpr;
     ctx.stroke();
 
     // center dot
     ctx.beginPath();
     ctx.arc(x, y, 2.5 * dpr, 0, Math.PI * 2);
-    ctx.fillStyle = isSel ? 'rgba(255,255,255,0.95)' : 'rgba(255,255,255,0.65)';
+    ctx.fillStyle = isSel ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.65)";
     ctx.fill();
 
     // label index
     ctx.font = `${12 * dpr}px ${getComputedStyle(document.body).fontFamily}`;
-    ctx.fillStyle = 'rgba(255,255,255,0.80)';
+    ctx.fillStyle = "rgba(255,255,255,0.80)";
     ctx.fillText(String(i + 1), x + (rad + 6 * dpr), y + 4 * dpr);
   }
 }

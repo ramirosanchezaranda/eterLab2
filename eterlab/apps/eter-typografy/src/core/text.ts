@@ -1,9 +1,16 @@
 // ── Text sprite utility ──
 
-import * as THREE from 'three';
-import { renderer } from './scene';
+import * as THREE from "three";
+import { renderer } from "./scene";
 
-function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+function drawRoundedRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
   const rr = Math.max(0, Math.min(r, Math.min(w, h) * 0.5));
   ctx.beginPath();
   ctx.moveTo(x + rr, y);
@@ -14,18 +21,27 @@ function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w:
   ctx.closePath();
 }
 
-export function createTextSprite(opts?: Partial<{ text: string; color: string; fontPx: number; padding: number; radius: number; bgAlpha: number; }>) {
+export function createTextSprite(
+  opts?: Partial<{
+    text: string;
+    color: string;
+    fontPx: number;
+    padding: number;
+    radius: number;
+    bgAlpha: number;
+  }>,
+) {
   const o = {
-    text: opts?.text ?? 'Liquid Glass',
-    color: opts?.color ?? '#ffffff',
+    text: opts?.text ?? "Liquid Glass",
+    color: opts?.color ?? "#ffffff",
     fontPx: opts?.fontPx ?? 64,
     padding: opts?.padding ?? 36,
     radius: opts?.radius ?? 44,
     bgAlpha: opts?.bgAlpha ?? 0.0,
   };
 
-  const cnv = document.createElement('canvas');
-  const ctx = cnv.getContext('2d')!;
+  const cnv = document.createElement("canvas");
+  const ctx = cnv.getContext("2d")!;
 
   function redraw(): void {
     const font = `600 ${o.fontPx}px ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial`;
@@ -39,13 +55,13 @@ export function createTextSprite(opts?: Partial<{ text: string; color: string; f
 
     ctx.clearRect(0, 0, cnv.width, cnv.height);
     ctx.font = font;
-    ctx.textBaseline = 'middle';
-    ctx.textAlign = 'center';
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
 
     if (o.bgAlpha > 0) {
       ctx.save();
       ctx.globalAlpha = o.bgAlpha;
-      ctx.fillStyle = '#000000';
+      ctx.fillStyle = "#000000";
       drawRoundedRect(ctx, 0, 0, cnv.width, cnv.height, o.radius);
       ctx.fill();
       ctx.restore();
@@ -66,7 +82,7 @@ export function createTextSprite(opts?: Partial<{ text: string; color: string; f
   const mat = new THREE.SpriteMaterial({ map: texture, transparent: true });
   const sprite = new THREE.Sprite(mat);
 
-  sprite.name = 'Text';
+  sprite.name = "Text";
   sprite.userData._rootSelectable = true;
   sprite.userData.visible = true;
   sprite.userData.locked = false;

@@ -10,10 +10,10 @@ export function createHeightMapMesh(image: HTMLImageElement, options?: { scale?:
   const scale = options?.scale ?? 1.0;
 
   // Crear canvas temporal para leer píxeles
-  const canvas = document.createElement('canvas');
+  const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  const ctx = canvas.getContext('2d')!;
+  const ctx = canvas.getContext("2d")!;
   ctx.drawImage(image, 0, 0, width, height);
   const imgData = ctx.getImageData(0, 0, width, height).data;
 
@@ -37,11 +37,11 @@ export function createHeightMapMesh(image: HTMLImageElement, options?: { scale?:
     map: texture,
     displacementMap: texture,
     displacementScale: scale * 0.5,
-    side: THREE.DoubleSide
+    side: THREE.DoubleSide,
   });
 
   const mesh = new THREE.Mesh(geometry, material);
-  mesh.name = 'HeightMapMesh';
+  mesh.name = "HeightMapMesh";
   mesh.userData._rootSelectable = true;
   return mesh;
 }

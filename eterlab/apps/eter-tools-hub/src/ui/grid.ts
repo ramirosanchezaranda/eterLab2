@@ -1,16 +1,16 @@
 // Renderizado de la grilla de apps
-import { APPS } from '../core/apps';
+import { APPS } from "../core/apps";
 
 export function renderGrid(showLabs: boolean) {
-  const grid = document.getElementById('grid');
+  const grid = document.getElementById("grid");
   if (!grid) return;
-  grid.innerHTML = '';
-  APPS.forEach(app => {
-    if (!showLabs && app.type === 'lab') return;
-    const card = document.createElement('article');
-    card.className = 'card';
+  grid.innerHTML = "";
+  APPS.forEach((app) => {
+    if (!showLabs && app.type === "lab") return;
+    const card = document.createElement("article");
+    card.className = "card";
     card.innerHTML = `
-      ${app.type === 'lab' ? `<div class="beta">LAB</div>` : ""}
+      ${app.type === "lab" ? `<div class="beta">LAB</div>` : ""}
       <div class="head">
         <div class="title">${app.title}</div>
         <div class="tag">${app.tag}</div>
@@ -18,7 +18,7 @@ export function renderGrid(showLabs: boolean) {
       <div class="body">
         <div class="desc">${app.desc}</div>
         <div class="meta">
-          ${app.meta.map(m => `<span>${m}</span>`).join("")}
+          ${app.meta.map((m) => `<span>${m}</span>`).join("")}
         </div>
       </div>
       <div class="actions">

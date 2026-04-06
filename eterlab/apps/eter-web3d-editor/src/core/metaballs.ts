@@ -1,12 +1,18 @@
 import * as THREE from "three";
 import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
 import { quality } from "./quality";
-import { makeIridescent, makeGradientLiquidSunset, makeGradientLiquidOcean, makeGradientLiquidNeon, makeGradientLiquidAurora } from "./materials";
+import {
+  makeIridescent,
+  makeGradientLiquidSunset,
+  makeGradientLiquidOcean,
+  makeGradientLiquidNeon,
+  makeGradientLiquidAurora,
+} from "./materials";
 
 // ========================================
 // LIQUID PRESETS
 // ========================================
-export type LiquidPreset = 'iridescent' | 'sunset' | 'ocean' | 'neon' | 'aurora';
+export type LiquidPreset = "iridescent" | "sunset" | "ocean" | "neon" | "aurora";
 
 const liquidPresets: Record<LiquidPreset, () => THREE.Material> = {
   iridescent: makeIridescent,
@@ -26,13 +32,13 @@ const METABALL_RES_MIN = 24;
 const METABALL_RES_MAX = 128;
 
 function clampMetaballResolution(v?: number, fallback = 40): number {
-  const n = (typeof v === 'number' && Number.isFinite(v)) ? v : fallback;
+  const n = typeof v === "number" && Number.isFinite(v) ? v : fallback;
   // mantener enteros (MarchingCubes lo asume)
   return Math.max(METABALL_RES_MIN, Math.min(METABALL_RES_MAX, Math.round(n)));
 }
 
 function desiredMetaballIsolation(v?: number, fallback = 65): number {
-  const n = (typeof v === 'number' && Number.isFinite(v)) ? v : fallback;
+  const n = typeof v === "number" && Number.isFinite(v) ? v : fallback;
   return Math.max(1, Math.min(200, n));
 }
 
@@ -41,12 +47,15 @@ function desiredMetaballIsolation(v?: number, fallback = 65): number {
  * @param scene - Escena donde añadir
  * @param preset - Preset de material: 'iridescent' | 'sunset' | 'ocean' | 'neon' | 'aurora'
  */
-export function addLiquid(scene: THREE.Scene, preset: LiquidPreset = 'sunset'): MarchingCubes | null {
+export function addLiquid(
+  scene: THREE.Scene,
+  preset: LiquidPreset = "sunset",
+): MarchingCubes | null {
   try {
     const resolution = clampMetaballResolution(quality.metaballResolution, 40);
     const materialFn = liquidPresets[preset] || liquidPresets.sunset;
     const mat = materialFn();
-    
+
     // Ajustes para líquido sólido (no transparente)
     try {
       (mat as any).roughness = 0.12;
@@ -56,11 +65,13 @@ export function addLiquid(scene: THREE.Scene, preset: LiquidPreset = 'sunset'): 
       (mat as any).transmission = 0.0; // opaco, reflejante
       (mat as any).side = THREE.DoubleSide;
       (mat as any).needsUpdate = true;
-    } catch (e) { /* ignore */ }
+    } catch (e) {
+      /* ignore */
+    }
 
-    // MarchingCubes: usar (enableUvs=true, enableColors=true) para inicializaci�n m�s robusta
+    // MarchingCubes: usar (enableUvs=true, enableColors=true) para inicialización más robusta
     const liquid = new MarchingCubes(resolution, mat, true, true);
-    
+
     liquid.scale.set(1.5, 1.5, 1.5);
     liquid.position.set(0, 0.3, 0.0);
     liquid.name = "Liquid";
@@ -68,7 +79,7 @@ export function addLiquid(scene: THREE.Scene, preset: LiquidPreset = 'sunset'): 
     liquid.enableUvs = false;
     liquid.enableColors = false;
 
-    /* Evita culling incorrecto con geometr�a dinámica */
+    /* Evita culling incorrecto con geometría dinámica */
     liquid.frustumCulled = false;
 
     liquid.userData._rootSelectable = true;
@@ -81,11 +92,11 @@ export function addLiquid(scene: THREE.Scene, preset: LiquidPreset = 'sunset'): 
 
     // Configuración de bolas más orgánica
     liquid.userData.balls = [
-      { x: 0.40, y: 0.35, z: 0.45, r: 0.50 },
-      { x: 0.60, y: 0.50, z: 0.55, r: 0.45 },
-      { x: 0.50, y: 0.60, z: 0.40, r: 0.48 },
-      { x: 0.55, y: 0.40, z: 0.60, r: 0.42 },
-      { x: 0.45, y: 0.55, z: 0.50, r: 0.38 }
+      { x: 0.4, y: 0.35, z: 0.45, r: 0.5 },
+      { x: 0.6, y: 0.5, z: 0.55, r: 0.45 },
+      { x: 0.5, y: 0.6, z: 0.4, r: 0.48 },
+      { x: 0.55, y: 0.4, z: 0.6, r: 0.42 },
+      { x: 0.45, y: 0.55, z: 0.5, r: 0.38 },
     ];
 
     scene.add(liquid);
@@ -98,23 +109,23 @@ export function addLiquid(scene: THREE.Scene, preset: LiquidPreset = 'sunset'): 
         wireframe: true,
         transparent: true,
         opacity: 0.6,
-        depthTest: true
+        depthTest: true,
       });
       const helper = new THREE.Mesh(helperGeo, helperMat);
-      helper.name = 'LiquidHelper';
+      helper.name = "LiquidHelper";
       helper.scale.copy(liquid.scale).multiplyScalar(1.0);
       helper.userData._isLiquidHelper = true;
       helper.visible = false; // Oculto por defecto
       liquid.add(helper);
       liquid.userData._helper = helper;
     } catch (e) {
-      console.warn('Liquid helper creation failed', e);
+      console.warn("Liquid helper creation failed", e);
     }
 
     console.log(`✅ Liquid creado - Preset: ${preset}, Resolution: ${resolution}`);
     return liquid;
   } catch (error) {
-    console.error('❌ Error creando liquid:', error);
+    console.error("❌ Error creando liquid:", error);
     return null;
   }
 }
@@ -138,15 +149,12 @@ export function addMetaballs(scene: THREE.Scene): MarchingCubes | null {
     } catch (e) {
       // ignore if properties not supported
     }
-    try { (mat as any).needsUpdate = true; } catch (e) {}
+    try {
+      (mat as any).needsUpdate = true;
+    } catch (e) {}
 
-    // MarchingCubes: usar (enableUvs=true, enableColors=true) para inicializaci�n m�s robusta
-    const metaballs = new MarchingCubes(
-      resolution,
-      mat,
-      true,
-      true
-    );
+    // MarchingCubes: usar (enableUvs=true, enableColors=true) para inicialización más robusta
+    const metaballs = new MarchingCubes(resolution, mat, true, true);
 
     // Match original layout/scale from the single-file implementation
     metaballs.scale.set(1.35, 1.35, 1.35);
@@ -158,7 +166,7 @@ export function addMetaballs(scene: THREE.Scene): MarchingCubes | null {
     metaballs.enableUvs = false;
     metaballs.enableColors = false;
 
-    /* Evita culling incorrecto con geometr�a dinámica */
+    /* Evita culling incorrecto con geometría dinámica */
     metaballs.frustumCulled = false;
 
     metaballs.userData._rootSelectable = true;
@@ -171,10 +179,10 @@ export function addMetaballs(scene: THREE.Scene): MarchingCubes | null {
 
     // Configuración inicial de las bolas — usar radios (r) como referencia
     metaballs.userData.balls = [
-      { x: 0.35, y: 0.30, z: 0.50, r: 0.55 },
-      { x: 0.65, y: 0.55, z: 0.35, r: 0.50 },
+      { x: 0.35, y: 0.3, z: 0.5, r: 0.55 },
+      { x: 0.65, y: 0.55, z: 0.35, r: 0.5 },
       { x: 0.45, y: 0.62, z: 0.62, r: 0.48 },
-      { x: 0.58, y: 0.35, z: 0.65, r: 0.52 }
+      { x: 0.58, y: 0.35, z: 0.65, r: 0.52 },
     ];
 
     scene.add(metaballs);
@@ -187,10 +195,10 @@ export function addMetaballs(scene: THREE.Scene): MarchingCubes | null {
         wireframe: true,
         transparent: true,
         opacity: 0.9,
-        depthTest: true
+        depthTest: true,
       });
       const helper = new THREE.Mesh(helperGeo, helperMat);
-      helper.name = 'MetaballsHelper';
+      helper.name = "MetaballsHelper";
       // El helper se posiciona en el origen local del metaballs y se escala según el metaballs
       helper.position.set(0, 0, 0);
       helper.scale.copy(metaballs.scale).multiplyScalar(1.0);
@@ -201,14 +209,16 @@ export function addMetaballs(scene: THREE.Scene): MarchingCubes | null {
       metaballs.userData._helper = helper;
     } catch (e) {
       // No crítico: si falla, seguimos sin helper
-      console.warn('Metaballs helper creation failed', e);
+      console.warn("Metaballs helper creation failed", e);
     }
 
-    console.log(`✅ Metaballs creadas - Resolution: ${resolution}, Isolation: ${metaballs.isolation}`);
+    console.log(
+      `✅ Metaballs creadas - Resolution: ${resolution}, Isolation: ${metaballs.isolation}`,
+    );
 
     return metaballs;
   } catch (error) {
-    console.error('❌ Error creando metaballs:', error);
+    console.error("❌ Error creando metaballs:", error);
     return null;
   }
 }
@@ -231,8 +241,14 @@ export function updateMetaballsQuality(scene: THREE.Scene): void {
       obj.userData._isMetaballs === true;
     if (!isTarget) return;
 
-    const desiredRes = clampMetaballResolution(quality.metaballResolution, obj.userData._qualityResolution || 40);
-    const desiredIso = desiredMetaballIsolation(quality.metaballIsolation, obj.userData._qualityIsolation || 65);
+    const desiredRes = clampMetaballResolution(
+      quality.metaballResolution,
+      obj.userData._qualityResolution || 40,
+    );
+    const desiredIso = desiredMetaballIsolation(
+      quality.metaballIsolation,
+      obj.userData._qualityIsolation || 65,
+    );
 
     // Isolation sí se puede cambiar en runtime
     if (obj.userData._qualityIsolation !== desiredIso) {
@@ -252,7 +268,9 @@ export function updateMetaballsQuality(scene: THREE.Scene): void {
  * Rebuild seguro de MarchingCubes (Metaballs/Liquid) para aplicar cambios de resolución.
  * Devuelve un mapping para que el caller pueda re-linkear selección/refs.
  */
-export function rebuildMetaballsIfNeeded(scene: THREE.Scene): Array<{ from: THREE.Object3D; to: THREE.Object3D }> {
+export function rebuildMetaballsIfNeeded(
+  scene: THREE.Scene,
+): Array<{ from: THREE.Object3D; to: THREE.Object3D }> {
   const list: MarchingCubes[] = [];
   scene.traverse((obj) => {
     if (obj instanceof MarchingCubes && obj.userData._needsResolutionUpdate) {
@@ -270,14 +288,19 @@ export function rebuildMetaballsIfNeeded(scene: THREE.Scene): Array<{ from: THRE
     const quaternion = oldObj.quaternion.clone();
     const scale = oldObj.scale.clone();
 
-    const balls = Array.isArray(oldObj.userData.balls) ? oldObj.userData.balls.map((b: any) => ({ ...b })) : [];
+    const balls = Array.isArray(oldObj.userData.balls)
+      ? oldObj.userData.balls.map((b: any) => ({ ...b }))
+      : [];
     const material = Array.isArray(oldObj.material) ? oldObj.material[0] : oldObj.material;
 
     const desiredRes = clampMetaballResolution(
       oldObj.userData._qualityResolutionTarget ?? quality.metaballResolution,
-      oldObj.userData._qualityResolution || 40
+      oldObj.userData._qualityResolution || 40,
     );
-    const desiredIso = desiredMetaballIsolation(quality.metaballIsolation, oldObj.userData._qualityIsolation || 65);
+    const desiredIso = desiredMetaballIsolation(
+      quality.metaballIsolation,
+      oldObj.userData._qualityIsolation || 65,
+    );
 
     // Re-crear
     const newObj = new MarchingCubes(desiredRes, material, true, true);
@@ -311,7 +334,9 @@ export function rebuildMetaballsIfNeeded(scene: THREE.Scene): Array<{ from: THRE
 
     // swap in scene graph
     parent.remove(oldObj);
-    try { oldObj.geometry?.dispose(); } catch {}
+    try {
+      oldObj.geometry?.dispose();
+    } catch {}
 
     parent.add(newObj);
     if (oldIndex >= 0) {
@@ -333,8 +358,8 @@ export function rebuildMetaballsIfNeeded(scene: THREE.Scene): Array<{ from: THRE
  * Recrea un metaball con nueva resolución (costoso, usar con cuidado)
  */
 export function recreateMetaball(
-  oldMetaball: MarchingCubes, 
-  scene: THREE.Scene
+  oldMetaball: MarchingCubes,
+  scene: THREE.Scene,
 ): MarchingCubes | null {
   // Guardar estado
   const position = oldMetaball.position.clone();
@@ -342,35 +367,44 @@ export function recreateMetaball(
   const scale = oldMetaball.scale.clone();
   const balls = oldMetaball.userData.balls || [];
   // Asegurarse de que el material es un solo Material, no un array
-  const material = Array.isArray(oldMetaball.material) ? oldMetaball.material[0] : oldMetaball.material;
-  
+  const material = Array.isArray(oldMetaball.material)
+    ? oldMetaball.material[0]
+    : oldMetaball.material;
+
   // Eliminar viejo
   scene.remove(oldMetaball);
   oldMetaball.geometry?.dispose();
-  
+
   // Crear nuevo con resolución actualizada
   const newMetaball = new MarchingCubes(
-    clampMetaballResolution(quality.metaballResolution, oldMetaball.userData._qualityResolution || 40),
+    clampMetaballResolution(
+      quality.metaballResolution,
+      oldMetaball.userData._qualityResolution || 40,
+    ),
     material,
     true,
-    true
+    true,
   );
-  
+
   newMetaball.position.copy(position);
   newMetaball.rotation.copy(rotation);
   newMetaball.scale.copy(scale);
   newMetaball.name = "Metaballs";
-  newMetaball.isolation = desiredMetaballIsolation(quality.metaballIsolation, oldMetaball.userData._qualityIsolation || 65);
+  newMetaball.isolation = desiredMetaballIsolation(
+    quality.metaballIsolation,
+    oldMetaball.userData._qualityIsolation || 65,
+  );
   newMetaball.userData._rootSelectable = true;
   newMetaball.userData.visible = true;
   newMetaball.userData.locked = false;
   newMetaball.userData.balls = balls;
-  newMetaball.userData._qualityResolution = (newMetaball as any).resolution || clampMetaballResolution(quality.metaballResolution, 40);
+  newMetaball.userData._qualityResolution =
+    (newMetaball as any).resolution || clampMetaballResolution(quality.metaballResolution, 40);
   newMetaball.userData._qualityIsolation = newMetaball.isolation;
-  
+
   scene.add(newMetaball);
-  
+
   console.log(`✅ Metaballs recreados - Resolution: ${newMetaball.userData._qualityResolution}`);
-  
+
   return newMetaball;
 }

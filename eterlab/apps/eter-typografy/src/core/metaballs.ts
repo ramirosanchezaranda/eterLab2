@@ -1,17 +1,22 @@
 // ── Metaballs (Marching Cubes) ──
 
-import * as THREE from 'three';
-import { MarchingCubes } from 'three/addons/objects/MarchingCubes.js';
+import * as THREE from "three";
+import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
 
-import { scene } from './scene';
-import { makeIridescent } from './materials';
-import { appState } from '../state/app';
-import { setSelected, refreshLayers } from './objects.ts';
+import { scene } from "./scene";
+import { makeIridescent } from "./materials";
+import { appState } from "../state/app";
+import { setSelected, refreshLayers } from "./objects.ts";
 
 function randomBalls(count = 6) {
   const balls = [] as Array<{ x: number; y: number; z: number; r: number }>;
   for (let i = 0; i < count; i++) {
-    balls.push({ x: 0.25 + Math.random() * 0.5, y: 0.25 + Math.random() * 0.5, z: 0.25 + Math.random() * 0.5, r: 0.34 + Math.random() * 0.34 });
+    balls.push({
+      x: 0.25 + Math.random() * 0.5,
+      y: 0.25 + Math.random() * 0.5,
+      z: 0.25 + Math.random() * 0.5,
+      r: 0.34 + Math.random() * 0.34,
+    });
   }
   return balls;
 }
@@ -20,7 +25,7 @@ export function addMetaballs(): MarchingCubes {
   const mat = makeIridescent();
   const mc = new MarchingCubes(64, mat, true, true);
   mc.scale.set(1.35, 1.35, 1.35);
-  mc.name = 'Metaballs';
+  mc.name = "Metaballs";
   mc.userData._rootSelectable = true;
   mc.userData.visible = true;
   mc.userData.locked = false;

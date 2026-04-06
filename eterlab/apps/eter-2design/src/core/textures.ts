@@ -2,8 +2,8 @@
 // eter-2design — Texture / FBO creation, bloom chain, resize helpers
 // -------------------------------------------------------------------
 
-import { gl, MAX_RT } from './renderer';
-import { canvas } from '../ui/dom';
+import { gl, MAX_RT } from "./renderer";
+import { canvas } from "../ui/dom";
 
 // ---- Source image texture ----
 export const texSrc = gl.createTexture();
@@ -117,7 +117,15 @@ export function fitToMax(w: number, h: number, maxSide: number) {
 }
 
 // ---- Swap helpers (called from loop) ----
-export function swapPing() { pingIsA = !pingIsA; }
-export function swapFinal() { finalIsA = !finalIsA; }
-export function swapTaa() { taaIsA = !taaIsA; }
-export function resetHistoryClearFlag() { requestHistoryClear = false; }
+export function swapPing() {
+  pingIsA = !pingIsA;
+}
+export function swapFinal() {
+  finalIsA = !finalIsA;
+}
+export function swapTaa() {
+  taaIsA = !taaIsA;
+}
+export function resetHistoryClearFlag() {
+  requestHistoryClear = false;
+}

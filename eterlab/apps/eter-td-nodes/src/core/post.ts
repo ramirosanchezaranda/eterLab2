@@ -1,9 +1,9 @@
 // ── Post FX pipeline + Node Graph ──
 
-import * as THREE from 'three';
-import { renderer, scene, camera, orbit, isWebGL2, HDRType } from './scene';
-import { settings, nodeDefs, nodeState, nodePos, presetsByMode, SCOPE } from '../state/settings';
-import { appState } from '../state/app';
+import * as THREE from "three";
+import { renderer, scene, camera, orbit, isWebGL2, HDRType } from "./scene";
+import { settings, nodeDefs, nodeState, nodePos, presetsByMode, SCOPE } from "../state/settings";
+import { appState } from "../state/app";
 import {
   canvas,
   statusText,
@@ -15,14 +15,14 @@ import {
   btnToggleNodes,
   nodeOverlay,
   nodeSvg,
-} from '../ui/dom';
+} from "../ui/dom";
 
 // ---------- Fullscreen Pass System ----------
 const fsScene = new THREE.Scene();
 const fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const fsQuad = new THREE.Mesh(
   new THREE.PlaneGeometry(2, 2),
-  new THREE.MeshBasicMaterial({ color: 0x000000 })
+  new THREE.MeshBasicMaterial({ color: 0x000000 }),
 ) as THREE.Mesh<THREE.PlaneGeometry, THREE.Material>;
 fsScene.add(fsQuad);
 
@@ -51,7 +51,8 @@ function renderPass(material: THREE.ShaderMaterial, target: THREE.WebGLRenderTar
 }
 
 // ---------- Shaders ----------
-const bgPass = makePass(/*glsl*/`
+const bgPass = makePass(
+  /*glsl*/ `
   precision highp float;
   varying vec2 vUv;
   uniform vec3 uA;
@@ -84,18 +85,21 @@ const bgPass = makePass(/*glsl*/`
 
     gl_FragColor = vec4(c, 1.0);
   }
-`, {
-  uA: { value: new THREE.Color(bgAEl.value) },
-  uB: { value: new THREE.Color(bgBEl.value) },
-  uMix: { value: settings.bg.mix },
-  uVig: { value: settings.bg.vignette },
-  uNoise: { value: settings.bg.noise },
-  uNoiseScale: { value: settings.bg.noiseScale },
-  uTime: { value: 0 },
-  uFlow: { value: settings.bg.flow },
-});
+`,
+  {
+    uA: { value: new THREE.Color(bgAEl.value) },
+    uB: { value: new THREE.Color(bgBEl.value) },
+    uMix: { value: settings.bg.mix },
+    uVig: { value: settings.bg.vignette },
+    uNoise: { value: settings.bg.noise },
+    uNoiseScale: { value: settings.bg.noiseScale },
+    uTime: { value: 0 },
+    uFlow: { value: settings.bg.flow },
+  },
+);
 
-const compositePass = makePass(/*glsl*/`
+const compositePass = makePass(
+  /*glsl*/ `
   precision highp float;
   varying vec2 vUv;
   uniform sampler2D tBG;
@@ -106,12 +110,15 @@ const compositePass = makePass(/*glsl*/`
     vec3 rgb = mix(bg.rgb, ob.rgb, ob.a);
     gl_FragColor = vec4(rgb, 1.0);
   }
-`, {
-  tBG: { value: null },
-  tOBJ: { value: null },
-});
+`,
+  {
+    tBG: { value: null },
+    tOBJ: { value: null },
+  },
+);
 
-const bloomExtractPass = makePass(/*glsl*/`
+const bloomExtractPass = makePass(
+  /*glsl*/ `
   precision highp float;
   varying vec2 vUv;
   uniform sampler2D tInput;
@@ -131,14 +138,17 @@ const bloomExtractPass = makePass(/*glsl*/`
     vec3 outC = c * w * uIntensity;
     gl_FragColor = vec4(outC, 1.0);
   }
-`, {
-  tInput: { value: null },
-  uThreshold: { value: 1.0 },
-  uKnee: { value: 0.5 },
-  uIntensity: { value: 1.0 },
-});
+`,
+  {
+    tInput: { value: null },
+    uThreshold: { value: 1.0 },
+    uKnee: { value: 0.5 },
+    uIntensity: { value: 1.0 },
+  },
+);
 
-const downsamplePass = makePass(/*glsl*/`
+const downsamplePass = makePass(
+  /*glsl*/ `
   precision highp float;
   varying vec2 vUv;
   uniform sampler2D tInput;
@@ -151,12 +161,15 @@ const downsamplePass = makePass(/*glsl*/`
     vec3 d = texture2D(tInput, vUv + vec2( o.x, o.y)).rgb;
     gl_FragColor = vec4((a+b+c+d)*0.25, 1.0);
   }
-`, {
-  tInput: { value: null },
-  uTexel: { value: new THREE.Vector2(1, 1) },
-});
+`,
+  {
+    tInput: { value: null },
+    uTexel: { value: new THREE.Vector2(1, 1) },
+  },
+);
 
-const blurPass = makePass(/*glsl*/`
+const blurPass = makePass(
+  /*glsl*/ `
   precision highp float;
   varying vec2 vUv;
   uniform sampler2D tInput;
@@ -178,14 +191,17 @@ const blurPass = makePass(/*glsl*/`
     }
     gl_FragColor = vec4(acc / max(wsum, 1e-5), 1.0);
   }
-`, {
-  tInput: { value: null },
-  uTexel: { value: new THREE.Vector2(1, 1) },
-  uDir: { value: new THREE.Vector2(1, 0) },
-  uSigma: { value: 3.0 },
-});
+`,
+  {
+    tInput: { value: null },
+    uTexel: { value: new THREE.Vector2(1, 1) },
+    uDir: { value: new THREE.Vector2(1, 0) },
+    uSigma: { value: 3.0 },
+  },
+);
 
-const upsampleAddPass = makePass(/*glsl*/`
+const upsampleAddPass = makePass(
+  /*glsl*/ `
   precision highp float;
   varying vec2 vUv;
   uniform sampler2D tLow;
@@ -196,13 +212,16 @@ const upsampleAddPass = makePass(/*glsl*/`
     vec3 lo = texture2D(tLow, vUv).rgb;
     gl_FragColor = vec4(hi + lo*uGain, 1.0);
   }
-`, {
-  tLow: { value: null },
-  tHigh: { value: null },
-  uGain: { value: 1.0 },
-});
+`,
+  {
+    tLow: { value: null },
+    tHigh: { value: null },
+    uGain: { value: 1.0 },
+  },
+);
 
-const bloomCompositePass = makePass(/*glsl*/`
+const bloomCompositePass = makePass(
+  /*glsl*/ `
   precision highp float;
   varying vec2 vUv;
   uniform sampler2D tBase;
@@ -213,13 +232,16 @@ const bloomCompositePass = makePass(/*glsl*/`
     vec3 g = texture2D(tBloom, vUv).rgb;
     gl_FragColor = vec4(b + g*uBloomGain, 1.0);
   }
-`, {
-  tBase: { value: null },
-  tBloom: { value: null },
-  uBloomGain: { value: 0.8 },
-});
+`,
+  {
+    tBase: { value: null },
+    tBloom: { value: null },
+    uBloomGain: { value: 0.8 },
+  },
+);
 
-const chromPass = makePass(/*glsl*/`
+const chromPass = makePass(
+  /*glsl*/ `
   precision highp float;
   varying vec2 vUv;
   uniform sampler2D tInput;
@@ -246,16 +268,19 @@ const chromPass = makePass(/*glsl*/`
     float B = texture2D(tInput, vUv - off).b;
     gl_FragColor = vec4(R,G,B,1.0);
   }
-`, {
-  tInput: { value: null },
-  uAmount: { value: 0.0008 },
-  uEdgeBoost: { value: 0.6 },
-  uCenter: { value: new THREE.Vector2(0.5, 0.5) },
-  uMouse: { value: new THREE.Vector2(0.5, 0.5) },
-  uMouseOn: { value: 0.0 },
-});
+`,
+  {
+    tInput: { value: null },
+    uAmount: { value: 0.0008 },
+    uEdgeBoost: { value: 0.6 },
+    uCenter: { value: new THREE.Vector2(0.5, 0.5) },
+    uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+    uMouseOn: { value: 0.0 },
+  },
+);
 
-const grainPass = makePass(/*glsl*/`
+const grainPass = makePass(
+  /*glsl*/ `
   precision highp float;
   varying vec2 vUv;
   uniform sampler2D tInput;
@@ -278,15 +303,18 @@ const grainPass = makePass(/*glsl*/`
     c += n * uAmount;
     gl_FragColor = vec4(c, 1.0);
   }
-`, {
-  tInput: { value: null },
-  uTime: { value: 0 },
-  uAmount: { value: 0.02 },
-  uScale: { value: 1.0 },
-  uResolution: { value: new THREE.Vector2(1, 1) },
-});
+`,
+  {
+    tInput: { value: null },
+    uTime: { value: 0 },
+    uAmount: { value: 0.02 },
+    uScale: { value: 1.0 },
+    uResolution: { value: new THREE.Vector2(1, 1) },
+  },
+);
 
-const vignettePass = makePass(/*glsl*/`
+const vignettePass = makePass(
+  /*glsl*/ `
   precision highp float;
   varying vec2 vUv;
   uniform sampler2D tInput;
@@ -300,13 +328,16 @@ const vignettePass = makePass(/*glsl*/`
     c *= mix(1.0, v, uAmount);
     gl_FragColor = vec4(c, 1.0);
   }
-`, {
-  tInput: { value: null },
-  uAmount: { value: 0.25 },
-  uSoft: { value: 0.22 },
-});
+`,
+  {
+    tInput: { value: null },
+    uAmount: { value: 0.25 },
+    uSoft: { value: 0.22 },
+  },
+);
 
-const finalPass = makePass(/*glsl*/`
+const finalPass = makePass(
+  /*glsl*/ `
   precision highp float;
   varying vec2 vUv;
   uniform sampler2D tInput;
@@ -334,15 +365,18 @@ const finalPass = makePass(/*glsl*/`
     c = pow(c, vec3(1.0/2.2));
     gl_FragColor = vec4(c, 1.0);
   }
-`, {
-  tInput: { value: null },
-  uExposure: { value: settings.post.exposure },
-  uDither: { value: settings.post.dither },
-  uTime: { value: 0 },
-  uResolution: { value: new THREE.Vector2(1, 1) },
-});
+`,
+  {
+    tInput: { value: null },
+    uExposure: { value: settings.post.exposure },
+    uDither: { value: settings.post.dither },
+    uTime: { value: 0 },
+    uResolution: { value: new THREE.Vector2(1, 1) },
+  },
+);
 
-const previewPass = makePass(/*glsl*/`
+const previewPass = makePass(
+  /*glsl*/ `
   precision highp float;
   varying vec2 vUv;
   uniform sampler2D tInput;
@@ -359,13 +393,16 @@ const previewPass = makePass(/*glsl*/`
     c = pow(c, vec3(1.0/2.2));
     gl_FragColor = vec4(c, 1.0);
   }
-`, {
-  tInput: { value: null },
-  uExposure: { value: 1.0 },
-});
+`,
+  {
+    tInput: { value: null },
+    uExposure: { value: 1.0 },
+  },
+);
 
 // ---------- Render Targets ----------
-let W = 1, H = 1;
+let W = 1,
+  H = 1;
 const rtOptsHDR = {
   type: HDRType,
   format: THREE.RGBAFormat,
@@ -391,7 +428,12 @@ let rtSCN0: THREE.WebGLRenderTarget;
 let rtSCN1: THREE.WebGLRenderTarget;
 let rtBloomExtract: THREE.WebGLRenderTarget;
 
-const bloomMips: Array<{ rtA: THREE.WebGLRenderTarget; rtB: THREE.WebGLRenderTarget; w: number; h: number; }> = [];
+const bloomMips: Array<{
+  rtA: THREE.WebGLRenderTarget;
+  rtB: THREE.WebGLRenderTarget;
+  w: number;
+  h: number;
+}> = [];
 
 const nodePreviewRT = new Map<string, THREE.WebGLRenderTarget>();
 const nodePreviewCanvas = new Map<string, HTMLCanvasElement>();
@@ -408,7 +450,8 @@ function allocBloomMips(baseW: number, baseH: number, maxMips = 6) {
   let h = Math.max(2, Math.floor(baseH / 2));
   for (let i = 0; i < maxMips; i++) {
     bloomMips.push({
-      w, h,
+      w,
+      h,
       rtA: makeRT(w, h, rtOptsHDR),
       rtB: makeRT(w, h, rtOptsHDR),
     });
@@ -417,74 +460,78 @@ function allocBloomMips(baseW: number, baseH: number, maxMips = 6) {
   }
 }
 
-function disposeRT(rt?: THREE.WebGLRenderTarget) { if (rt) rt.dispose(); }
+function disposeRT(rt?: THREE.WebGLRenderTarget) {
+  if (rt) rt.dispose();
+}
 
 // ---------- Node System ----------
 const linkDefs: Array<[string, string]> = [
-  ['input', 'bloom'],
-  ['bloom', 'chrom'],
-  ['chrom', 'grain'],
-  ['grain', 'vignette'],
-  ['vignette', 'output'],
+  ["input", "bloom"],
+  ["bloom", "chrom"],
+  ["chrom", "grain"],
+  ["grain", "vignette"],
+  ["vignette", "output"],
 ];
 
 const nodeEls = new Map<string, HTMLElement>();
 type NodeId = keyof typeof nodeState;
 
 function makeNodeEl(def: any) {
-  const el = document.createElement('div');
-  el.className = 'node';
+  const el = document.createElement("div");
+  el.className = "node";
   el.dataset.id = def.id;
 
-  const hdr = document.createElement('div');
-  hdr.className = 'hdr';
+  const hdr = document.createElement("div");
+  hdr.className = "hdr";
 
-  const title = document.createElement('div');
-  title.className = 'title';
+  const title = document.createElement("div");
+  title.className = "title";
   title.innerHTML = `${def.title} <span class="badge">${def.badge}</span>`;
 
-  const toggles = document.createElement('div');
-  toggles.className = 'toggles';
+  const toggles = document.createElement("div");
+  toggles.className = "toggles";
 
-  const chipOn = document.createElement('div');
-  chipOn.className = 'chip active';
-  chipOn.textContent = 'ON';
-  chipOn.title = 'Habilita/deshabilita este nodo';
+  const chipOn = document.createElement("div");
+  chipOn.className = "chip active";
+  chipOn.textContent = "ON";
+  chipOn.title = "Habilita/deshabilita este nodo";
   chipOn.onclick = () => {
     def.enabled = !def.enabled;
-    chipOn.classList.toggle('active', def.enabled);
-    chipOn.textContent = def.enabled ? 'ON' : 'OFF';
+    chipOn.classList.toggle("active", def.enabled);
+    chipOn.textContent = def.enabled ? "ON" : "OFF";
   };
 
   toggles.appendChild(chipOn);
   hdr.append(title, toggles);
 
-  const body = document.createElement('div');
-  body.className = 'body';
+  const body = document.createElement("div");
+  body.className = "body";
 
-  const prev = document.createElement('canvas');
-  prev.className = 'preview';
+  const prev = document.createElement("canvas");
+  prev.className = "preview";
   prev.width = 160;
   prev.height = 64;
   body.appendChild(prev);
   nodePreviewCanvas.set(def.id, prev);
 
-  const row2 = document.createElement('div');
-  row2.className = 'row2';
+  const row2 = document.createElement("div");
+  row2.className = "row2";
 
-  const scopeSel = document.createElement('select');
-  scopeSel.title = 'Scope: dónde aplica este nodo (BACKGROUND / OBJECTS / POST)';
+  const scopeSel = document.createElement("select");
+  scopeSel.title = "Scope: dónde aplica este nodo (BACKGROUND / OBJECTS / POST)";
   scopeSel.innerHTML = `
     <option value="bg">BACKGROUND</option>
     <option value="obj">OBJECTS</option>
     <option value="post" selected>POST</option>
   `;
   scopeSel.value = def.scope;
-  scopeSel.onchange = () => { def.scope = scopeSel.value; };
+  scopeSel.onchange = () => {
+    def.scope = scopeSel.value;
+  };
   row2.appendChild(scopeSel);
 
-  const modeSel = document.createElement('select');
-  modeSel.title = 'Mode: usa preset global o fija un modo por nodo';
+  const modeSel = document.createElement("select");
+  modeSel.title = "Mode: usa preset global o fija un modo por nodo";
   modeSel.innerHTML = `
     <option value="global" selected>GLOBAL</option>
     <option value="subtle">SUTIL</option>
@@ -492,10 +539,10 @@ function makeNodeEl(def: any) {
     <option value="intense">INTENSO</option>
   `;
   const id = def.id as NodeId;
-  modeSel.value = nodeState[id]?.mode || 'global';
+  modeSel.value = nodeState[id]?.mode || "global";
   modeSel.onchange = () => {
     nodeState[id].mode = modeSel.value;
-    if (modeSel.value !== 'global') {
+    if (modeSel.value !== "global") {
       const mode = modeSel.value as keyof typeof presetsByMode;
       const p = presetsByMode[mode][id];
       Object.assign(nodeState[id], p);
@@ -509,27 +556,40 @@ function makeNodeEl(def: any) {
 
   body.appendChild(row2);
 
-  const paramsWrap = document.createElement('div');
-  paramsWrap.style.display = 'flex';
-  paramsWrap.style.flexDirection = 'column';
-  paramsWrap.style.gap = '10px';
+  const paramsWrap = document.createElement("div");
+  paramsWrap.style.display = "flex";
+  paramsWrap.style.flexDirection = "column";
+  paramsWrap.style.gap = "10px";
 
-  function addNodeRange(id: NodeId, key: string, label: string, tip: string, min: number, max: number, step: number, fmt = (v: number) => v.toFixed(3)) {
-    const wrap = document.createElement('div');
-    const lab = document.createElement('label');
-    const val = document.createElement('span');
-    lab.title = tip || '';
+  function addNodeRange(
+    id: NodeId,
+    key: string,
+    label: string,
+    tip: string,
+    min: number,
+    max: number,
+    step: number,
+    fmt = (v: number) => v.toFixed(3),
+  ) {
+    const wrap = document.createElement("div");
+    const lab = document.createElement("label");
+    const val = document.createElement("span");
+    lab.title = tip || "";
     val.textContent = fmt((nodeState as any)[id][key]);
     lab.innerHTML = `<span>${label}</span>`;
     lab.appendChild(val);
 
-    const r = document.createElement('input');
-    r.type = 'range'; r.min = String(min); r.max = String(max); r.step = String(step); r.value = String((nodeState as any)[id][key]);
-    r.title = tip || '';
+    const r = document.createElement("input");
+    r.type = "range";
+    r.min = String(min);
+    r.max = String(max);
+    r.step = String(step);
+    r.value = String((nodeState as any)[id][key]);
+    r.title = tip || "";
     r.oninput = () => {
       (nodeState as any)[id][key] = parseFloat(r.value);
       val.textContent = fmt((nodeState as any)[id][key]);
-      (nodeState as any)[id].mode = 'custom';
+      (nodeState as any)[id].mode = "custom";
       syncUniformsFromState(id);
     };
 
@@ -538,39 +598,142 @@ function makeNodeEl(def: any) {
     paramsWrap.appendChild(wrap);
   }
 
-  if (def.id === 'bloom') {
-    addNodeRange('bloom', 'threshold', 'Threshold', 'Bloom: desde qué luminancia se extrae (HDR linear).', 0.5, 2.5, 0.01, (v) => v.toFixed(2));
-    addNodeRange('bloom', 'knee', 'Knee', 'Bloom: suaviza el umbral (menos flicker).', 0.05, 1.0, 0.01, (v) => v.toFixed(2));
-    addNodeRange('bloom', 'gain', 'Gain', 'Bloom: cuánto se suma al color base.', 0.0, 2.0, 0.01, (v) => v.toFixed(2));
-    addNodeRange('bloom', 'mips', 'Mips', 'Bloom: cantidad de niveles (escala del glow).', 3, 6, 1, (v) => Math.round(v) + '');
-    addNodeRange('bloom', 'sigma', 'Blur Sigma', 'Bloom: radio relativo del blur (por mip).', 1.5, 5.0, 0.05, (v) => v.toFixed(2));
+  if (def.id === "bloom") {
+    addNodeRange(
+      "bloom",
+      "threshold",
+      "Threshold",
+      "Bloom: desde qué luminancia se extrae (HDR linear).",
+      0.5,
+      2.5,
+      0.01,
+      (v) => v.toFixed(2),
+    );
+    addNodeRange(
+      "bloom",
+      "knee",
+      "Knee",
+      "Bloom: suaviza el umbral (menos flicker).",
+      0.05,
+      1.0,
+      0.01,
+      (v) => v.toFixed(2),
+    );
+    addNodeRange(
+      "bloom",
+      "gain",
+      "Gain",
+      "Bloom: cuánto se suma al color base.",
+      0.0,
+      2.0,
+      0.01,
+      (v) => v.toFixed(2),
+    );
+    addNodeRange(
+      "bloom",
+      "mips",
+      "Mips",
+      "Bloom: cantidad de niveles (escala del glow).",
+      3,
+      6,
+      1,
+      (v) => Math.round(v) + "",
+    );
+    addNodeRange(
+      "bloom",
+      "sigma",
+      "Blur Sigma",
+      "Bloom: radio relativo del blur (por mip).",
+      1.5,
+      5.0,
+      0.05,
+      (v) => v.toFixed(2),
+    );
   }
-  if (def.id === 'chrom') {
-    addNodeRange('chrom', 'amount', 'Amount', 'ChromAb: desplazamiento subpixel (micro).', 0.0, 0.003, 0.00005, (v) => v.toFixed(5));
-    addNodeRange('chrom', 'edgeBoost', 'Edge Boost', 'ChromAb: más fuerte en highlights/bordes.', 0.0, 2.0, 0.05, (v) => v.toFixed(2));
-    addNodeRange('chrom', 'centerX', 'Center X', 'Centro radial del efecto (si mouse OFF).', 0.0, 1.0, 0.01, (v) => v.toFixed(2));
-    addNodeRange('chrom', 'centerY', 'Center Y', 'Centro radial del efecto (si mouse OFF).', 0.0, 1.0, 0.01, (v) => v.toFixed(2));
+  if (def.id === "chrom") {
+    addNodeRange(
+      "chrom",
+      "amount",
+      "Amount",
+      "ChromAb: desplazamiento subpixel (micro).",
+      0.0,
+      0.003,
+      0.00005,
+      (v) => v.toFixed(5),
+    );
+    addNodeRange(
+      "chrom",
+      "edgeBoost",
+      "Edge Boost",
+      "ChromAb: más fuerte en highlights/bordes.",
+      0.0,
+      2.0,
+      0.05,
+      (v) => v.toFixed(2),
+    );
+    addNodeRange(
+      "chrom",
+      "centerX",
+      "Center X",
+      "Centro radial del efecto (si mouse OFF).",
+      0.0,
+      1.0,
+      0.01,
+      (v) => v.toFixed(2),
+    );
+    addNodeRange(
+      "chrom",
+      "centerY",
+      "Center Y",
+      "Centro radial del efecto (si mouse OFF).",
+      0.0,
+      1.0,
+      0.01,
+      (v) => v.toFixed(2),
+    );
   }
-  if (def.id === 'grain') {
-    addNodeRange('grain', 'amount', 'Amount', 'Grain fino (anti-banding).', 0.0, 0.08, 0.001, (v) => v.toFixed(3));
+  if (def.id === "grain") {
+    addNodeRange("grain", "amount", "Amount", "Grain fino (anti-banding).", 0.0, 0.08, 0.001, (v) =>
+      v.toFixed(3),
+    );
   }
-  if (def.id === 'vignette') {
-    addNodeRange('vignette', 'amount', 'Amount', 'Oscurece bordes (composición).', 0.0, 1.0, 0.01, (v) => v.toFixed(2));
-    addNodeRange('vignette', 'soft', 'Softness', 'Radio/curva de la viñeta.', 0.10, 0.40, 0.005, (v) => v.toFixed(3));
+  if (def.id === "vignette") {
+    addNodeRange(
+      "vignette",
+      "amount",
+      "Amount",
+      "Oscurece bordes (composición).",
+      0.0,
+      1.0,
+      0.01,
+      (v) => v.toFixed(2),
+    );
+    addNodeRange(
+      "vignette",
+      "soft",
+      "Softness",
+      "Radio/curva de la viñeta.",
+      0.1,
+      0.4,
+      0.005,
+      (v) => v.toFixed(3),
+    );
   }
 
   body.appendChild(paramsWrap);
   el.append(hdr, body);
 
-  let dragging = false, ox = 0, oy = 0;
-  hdr.addEventListener('pointerdown', (e) => {
+  let dragging = false,
+    ox = 0,
+    oy = 0;
+  hdr.addEventListener("pointerdown", (e) => {
     dragging = true;
     const id = def.id;
     ox = e.clientX - nodePos[id].x;
     oy = e.clientY - nodePos[id].y;
     hdr.setPointerCapture(e.pointerId);
   });
-  hdr.addEventListener('pointermove', (e) => {
+  hdr.addEventListener("pointermove", (e) => {
     if (!dragging) return;
     const id = def.id;
     nodePos[id].x = e.clientX - ox;
@@ -578,67 +741,79 @@ function makeNodeEl(def: any) {
     layoutNodes();
     drawLinks();
   });
-  hdr.addEventListener('pointerup', (e) => {
+  hdr.addEventListener("pointerup", (e) => {
     dragging = false;
-    try { hdr.releasePointerCapture(e.pointerId); } catch { }
+    try {
+      hdr.releasePointerCapture(e.pointerId);
+    } catch {}
   });
 
   return el;
 }
 
 function makeSimpleNode(id: string, title: string, badge: string) {
-  const el = document.createElement('div');
-  el.className = 'node';
+  const el = document.createElement("div");
+  el.className = "node";
   el.dataset.id = id;
 
-  const hdr = document.createElement('div');
-  hdr.className = 'hdr';
+  const hdr = document.createElement("div");
+  hdr.className = "hdr";
   hdr.innerHTML = `<div class="title">${title} <span class="badge">${badge}</span></div><div class="toggles"></div>`;
 
-  const body = document.createElement('div');
-  body.className = 'body';
-  const prev = document.createElement('canvas');
-  prev.className = 'preview'; prev.width = 160; prev.height = 64;
+  const body = document.createElement("div");
+  body.className = "body";
+  const prev = document.createElement("canvas");
+  prev.className = "preview";
+  prev.width = 160;
+  prev.height = 64;
   body.appendChild(prev);
   nodePreviewCanvas.set(id, prev);
 
-  const note = document.createElement('div');
-  note.style.fontSize = '11px';
-  note.style.opacity = '.85';
-  note.textContent = id === 'input' ? 'Entrada (BG + Objects)' : 'Salida final (post)';
+  const note = document.createElement("div");
+  note.style.fontSize = "11px";
+  note.style.opacity = ".85";
+  note.textContent = id === "input" ? "Entrada (BG + Objects)" : "Salida final (post)";
   body.appendChild(note);
 
   el.append(hdr, body);
 
-  let dragging = false, ox = 0, oy = 0;
-  hdr.addEventListener('pointerdown', (e) => {
-    dragging = true; ox = e.clientX - nodePos[id].x; oy = e.clientY - nodePos[id].y;
+  let dragging = false,
+    ox = 0,
+    oy = 0;
+  hdr.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    ox = e.clientX - nodePos[id].x;
+    oy = e.clientY - nodePos[id].y;
     hdr.setPointerCapture(e.pointerId);
   });
-  hdr.addEventListener('pointermove', (e) => {
+  hdr.addEventListener("pointermove", (e) => {
     if (!dragging) return;
-    nodePos[id].x = e.clientX - ox; nodePos[id].y = e.clientY - oy;
-    layoutNodes(); drawLinks();
+    nodePos[id].x = e.clientX - ox;
+    nodePos[id].y = e.clientY - oy;
+    layoutNodes();
+    drawLinks();
   });
-  hdr.addEventListener('pointerup', (e) => {
+  hdr.addEventListener("pointerup", (e) => {
     dragging = false;
-    try { hdr.releasePointerCapture(e.pointerId); } catch { }
+    try {
+      hdr.releasePointerCapture(e.pointerId);
+    } catch {}
   });
 
   return el;
 }
 
 export function initNodes(): void {
-  nodeOverlay.querySelectorAll('.node').forEach(n => n.remove());
+  nodeOverlay.querySelectorAll(".node").forEach((n) => n.remove());
   nodeEls.clear();
 
-  const inNode = makeSimpleNode('input', 'INPUT', 'SCENE');
-  const outNode = makeSimpleNode('output', 'OUTPUT', 'FINAL');
+  const inNode = makeSimpleNode("input", "INPUT", "SCENE");
+  const outNode = makeSimpleNode("output", "OUTPUT", "FINAL");
 
   nodeOverlay.appendChild(inNode);
   nodeOverlay.appendChild(outNode);
-  nodeEls.set('input', inNode);
-  nodeEls.set('output', outNode);
+  nodeEls.set("input", inNode);
+  nodeEls.set("output", outNode);
 
   for (const def of nodeDefs) {
     const el = makeNodeEl(def);
@@ -655,67 +830,69 @@ export function initNodes(): void {
 function layoutNodes(): void {
   for (const [id, el] of nodeEls) {
     const p = nodePos[id] || { x: 40, y: 40 };
-    el.style.left = p.x + 'px';
-    el.style.top = p.y + 'px';
+    el.style.left = p.x + "px";
+    el.style.top = p.y + "px";
   }
 }
 
 function drawLinks(): void {
   const rect = nodeOverlay.getBoundingClientRect();
-  nodeSvg.setAttribute('viewBox', `0 0 ${rect.width} ${rect.height}`);
-  nodeSvg.setAttribute('width', String(rect.width));
-  nodeSvg.setAttribute('height', String(rect.height));
-  nodeSvg.innerHTML = '';
+  nodeSvg.setAttribute("viewBox", `0 0 ${rect.width} ${rect.height}`);
+  nodeSvg.setAttribute("width", String(rect.width));
+  nodeSvg.setAttribute("height", String(rect.height));
+  nodeSvg.innerHTML = "";
 
-  function portPos(id: string, side: 'in' | 'out') {
+  function portPos(id: string, side: "in" | "out") {
     const el = nodeEls.get(id);
     if (!el) return { x: 0, y: 0 };
     const r = el.getBoundingClientRect();
-    const x = (side === 'out' ? r.right : r.left) - rect.left;
-    const y = (r.top + 24) - rect.top;
+    const x = (side === "out" ? r.right : r.left) - rect.left;
+    const y = r.top + 24 - rect.top;
     return { x, y };
   }
 
   for (const [a, b] of linkDefs) {
-    const p0 = portPos(a, 'out');
-    const p1 = portPos(b, 'in');
+    const p0 = portPos(a, "out");
+    const p1 = portPos(b, "in");
     const dx = Math.max(60, (p1.x - p0.x) * 0.5);
     const d = `M ${p0.x} ${p0.y} C ${p0.x + dx} ${p0.y}, ${p1.x - dx} ${p1.y}, ${p1.x} ${p1.y}`;
-    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    path.setAttribute('d', d);
-    path.setAttribute('fill', 'none');
-    path.setAttribute('stroke', 'rgba(255,255,255,.22)');
-    path.setAttribute('stroke-width', '2');
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "rgba(255,255,255,.22)");
+    path.setAttribute("stroke-width", "2");
     nodeSvg.appendChild(path);
   }
 }
 
-window.addEventListener('resize', () => { drawLinks(); });
+window.addEventListener("resize", () => {
+  drawLinks();
+});
 
 btnToggleNodes.onclick = () => {
-  const show = (nodeOverlay as HTMLElement).style.display !== 'none';
-  (nodeOverlay as HTMLElement).style.display = show ? 'none' : 'block';
+  const show = (nodeOverlay as HTMLElement).style.display !== "none";
+  (nodeOverlay as HTMLElement).style.display = show ? "none" : "block";
   drawLinks();
 };
 
 // ---------- Sync uniforms ----------
 function syncUniformsFromState(id: string): void {
-  if (id === 'bloom') {
+  if (id === "bloom") {
     bloomExtractPass.uniforms.uThreshold.value = nodeState.bloom.threshold;
     bloomExtractPass.uniforms.uKnee.value = nodeState.bloom.knee;
     bloomExtractPass.uniforms.uIntensity.value = nodeState.bloom.intensity;
     bloomCompositePass.uniforms.uBloomGain.value = nodeState.bloom.gain;
     blurPass.uniforms.uSigma.value = nodeState.bloom.sigma;
   }
-  if (id === 'chrom') {
+  if (id === "chrom") {
     chromPass.uniforms.uAmount.value = nodeState.chrom.amount;
     chromPass.uniforms.uEdgeBoost.value = nodeState.chrom.edgeBoost;
     chromPass.uniforms.uCenter.value.set(nodeState.chrom.centerX, nodeState.chrom.centerY);
   }
-  if (id === 'grain') {
+  if (id === "grain") {
     grainPass.uniforms.uAmount.value = nodeState.grain.amount;
   }
-  if (id === 'vignette') {
+  if (id === "vignette") {
     vignettePass.uniforms.uAmount.value = nodeState.vignette.amount;
     vignettePass.uniforms.uSoft.value = nodeState.vignette.soft;
   }
@@ -725,12 +902,12 @@ function updateNodeUIFromState(): void {
   for (const def of nodeDefs) {
     const el = nodeEls.get(def.id);
     if (!el) continue;
-    const selects = el.querySelectorAll('select');
+    const selects = el.querySelectorAll("select");
     if (selects.length >= 2) {
       selects[0].value = def.scope;
       const id = def.id as NodeId;
-      const m = (nodeState as any)[id]?.mode || 'global';
-      (selects[1] as HTMLSelectElement).value = (m === 'custom') ? 'global' : m;
+      const m = (nodeState as any)[id]?.mode || "global";
+      (selects[1] as HTMLSelectElement).value = m === "custom" ? "global" : m;
     }
   }
 }
@@ -738,7 +915,7 @@ function updateNodeUIFromState(): void {
 // ---------- Global Mode ----------
 let mouseEnabled = false;
 const mouse01 = new THREE.Vector2(0.5, 0.5);
-canvas.addEventListener('pointermove', (e) => {
+canvas.addEventListener("pointermove", (e) => {
   const rect = canvas.getBoundingClientRect();
   mouse01.set((e.clientX - rect.left) / rect.width, 1.0 - (e.clientY - rect.top) / rect.height);
 });
@@ -749,8 +926,8 @@ btnMouse.onclick = () => {
 
 export function setMouseEnabled(v: boolean): void {
   mouseEnabled = v;
-  btnMouse.textContent = mouseEnabled ? 'ON' : 'OFF';
-  btnMouse.classList.toggle('active', mouseEnabled);
+  btnMouse.textContent = mouseEnabled ? "ON" : "OFF";
+  btnMouse.classList.toggle("active", mouseEnabled);
 }
 
 export function getMouseEnabled(): boolean {
@@ -760,7 +937,7 @@ export function getMouseEnabled(): boolean {
 export function applyGlobalMode(): void {
   const m = globalModeEl.value as keyof typeof presetsByMode;
   const p = presetsByMode[m];
-  if (nodeState.bloom.mode === 'global') {
+  if (nodeState.bloom.mode === "global") {
     Object.assign(nodeState.bloom, p.bloom);
     bloomExtractPass.uniforms.uThreshold.value = nodeState.bloom.threshold;
     bloomExtractPass.uniforms.uKnee.value = nodeState.bloom.knee;
@@ -768,16 +945,16 @@ export function applyGlobalMode(): void {
     bloomCompositePass.uniforms.uBloomGain.value = nodeState.bloom.gain;
     blurPass.uniforms.uSigma.value = nodeState.bloom.sigma;
   }
-  if (nodeState.chrom.mode === 'global') {
+  if (nodeState.chrom.mode === "global") {
     Object.assign(nodeState.chrom, p.chrom);
     chromPass.uniforms.uAmount.value = nodeState.chrom.amount;
     chromPass.uniforms.uEdgeBoost.value = nodeState.chrom.edgeBoost;
   }
-  if (nodeState.grain.mode === 'global') {
+  if (nodeState.grain.mode === "global") {
     Object.assign(nodeState.grain, p.grain);
     grainPass.uniforms.uAmount.value = nodeState.grain.amount;
   }
-  if (nodeState.vignette.mode === 'global') {
+  if (nodeState.vignette.mode === "global") {
     Object.assign(nodeState.vignette, p.vignette);
     vignettePass.uniforms.uAmount.value = nodeState.vignette.amount;
     vignettePass.uniforms.uSoft.value = nodeState.vignette.soft;
@@ -801,11 +978,12 @@ function blitPreviewToCanvas(nodeId: string): void {
   const cv = nodePreviewCanvas.get(nodeId);
   if (!rt || !cv) return;
 
-  const w = cv.width, h = cv.height;
+  const w = cv.width,
+    h = cv.height;
   const buf = new Uint8Array(w * h * 4);
   renderer.readRenderTargetPixels(rt, 0, 0, w, h, buf);
 
-  const ctx = cv.getContext('2d');
+  const ctx = cv.getContext("2d");
   if (!ctx) return;
   const img = ctx.createImageData(w, h);
   for (let y = 0; y < h; y++) {
@@ -829,7 +1007,10 @@ export function resize(): void {
   camera.updateProjectionMatrix();
 
   [rtBG0, rtBG1, rtOBJ0, rtOBJ1, rtSCN0, rtSCN1, rtBloomExtract].forEach(disposeRT);
-  bloomMips.forEach(m => { m.rtA.dispose(); m.rtB.dispose(); });
+  bloomMips.forEach((m) => {
+    m.rtA.dispose();
+    m.rtB.dispose();
+  });
 
   rtBG0 = makeRT(W, H, rtOptsHDR);
   rtBG1 = makeRT(W, H, rtOptsHDR);
@@ -840,14 +1021,24 @@ export function resize(): void {
   rtSCN0 = makeRT(W, H, rtOptsHDR);
   rtSCN1 = makeRT(W, H, rtOptsHDR);
 
-  rtBloomExtract = makeRT(Math.max(2, Math.floor(W / 2)), Math.max(2, Math.floor(H / 2)), rtOptsHDR);
+  rtBloomExtract = makeRT(
+    Math.max(2, Math.floor(W / 2)),
+    Math.max(2, Math.floor(H / 2)),
+    rtOptsHDR,
+  );
   allocBloomMips(W, H, 6);
 
-  grainPass.uniforms.uResolution.value.set(W * renderer.getPixelRatio(), H * renderer.getPixelRatio());
-  finalPass.uniforms.uResolution.value.set(W * renderer.getPixelRatio(), H * renderer.getPixelRatio());
+  grainPass.uniforms.uResolution.value.set(
+    W * renderer.getPixelRatio(),
+    H * renderer.getPixelRatio(),
+  );
+  finalPass.uniforms.uResolution.value.set(
+    W * renderer.getPixelRatio(),
+    H * renderer.getPixelRatio(),
+  );
 
-  statusText.textContent = `WebGL: ${isWebGL2 ? 'OK (2)' : 'OK (1)'}`;
-  statusSub.textContent = `| ${W}×${H} | PR ${(renderer.getPixelRatio()).toFixed(2)} | ${appState.paused ? 'PAUSED' : 'LIVE'}`;
+  statusText.textContent = `WebGL: ${isWebGL2 ? "OK (2)" : "OK (1)"}`;
+  statusSub.textContent = `| ${W}×${H} | PR ${(renderer.getPixelRatio()).toFixed(2)} | ${appState.paused ? "PAUSED" : "LIVE"}`;
   drawLinks();
 }
 
@@ -889,7 +1080,13 @@ function applyBloom(inputTex: THREE.Texture, outRT: THREE.WebGLRenderTarget) {
   for (let i = mipCount - 1; i > 0; i--) {
     const low = bloomMips[i].rtA.texture;
     const highRT = bloomMips[i - 1].rtB;
-    renderPass(makePass(`precision highp float; varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor=vec4(texture2D(t,vUv).rgb,1.0);} `, { t: { value: bloomMips[i - 1].rtA.texture } }), highRT);
+    renderPass(
+      makePass(
+        `precision highp float; varying vec2 vUv; uniform sampler2D t; void main(){ gl_FragColor=vec4(texture2D(t,vUv).rgb,1.0);} `,
+        { t: { value: bloomMips[i - 1].rtA.texture } },
+      ),
+      highRT,
+    );
 
     upsampleAddPass.uniforms.tLow.value = low;
     upsampleAddPass.uniforms.tHigh.value = highRT.texture;
@@ -930,7 +1127,13 @@ function applyVignette(inputTex: THREE.Texture, outRT: THREE.WebGLRenderTarget) 
   renderPass(vignettePass, outRT);
 }
 
-function applyNodeChain(scope: string, inputRT: THREE.WebGLRenderTarget, pingA: THREE.WebGLRenderTarget, pingB: THREE.WebGLRenderTarget, t: number) {
+function applyNodeChain(
+  scope: string,
+  inputRT: THREE.WebGLRenderTarget,
+  pingA: THREE.WebGLRenderTarget,
+  pingB: THREE.WebGLRenderTarget,
+  t: number,
+) {
   let curRT = inputRT;
   let tmpRT = pingA;
   let tmpRT2 = pingB;
@@ -939,22 +1142,22 @@ function applyNodeChain(scope: string, inputRT: THREE.WebGLRenderTarget, pingA: 
     if (!def.enabled) continue;
     if (def.scope !== scope) continue;
 
-    if (def.id === 'bloom') {
+    if (def.id === "bloom") {
       applyBloom(curRT.texture, tmpRT);
       curRT = tmpRT;
       [tmpRT, tmpRT2] = [tmpRT2, tmpRT];
     }
-    if (def.id === 'chrom') {
+    if (def.id === "chrom") {
       applyChrom(curRT.texture, tmpRT);
       curRT = tmpRT;
       [tmpRT, tmpRT2] = [tmpRT2, tmpRT];
     }
-    if (def.id === 'grain') {
+    if (def.id === "grain") {
       applyGrain(curRT.texture, tmpRT, t);
       curRT = tmpRT;
       [tmpRT, tmpRT2] = [tmpRT2, tmpRT];
     }
-    if (def.id === 'vignette') {
+    if (def.id === "vignette") {
       applyVignette(curRT.texture, tmpRT);
       curRT = tmpRT;
       [tmpRT, tmpRT2] = [tmpRT2, tmpRT];
@@ -1003,7 +1206,7 @@ export function loop(): void {
   renderPass(compositePass, rtSCN0);
 
   {
-    const prevRT = nodePreviewRT.get('input');
+    const prevRT = nodePreviewRT.get("input");
     if (prevRT) {
       previewPass.uniforms.tInput.value = rtSCN0.texture;
       previewPass.uniforms.uExposure.value = 1.0;
@@ -1024,21 +1227,25 @@ export function loop(): void {
     if (!def.enabled) continue;
     if (def.scope !== SCOPE.POST) continue;
 
-    if (def.id === 'bloom') {
+    if (def.id === "bloom") {
       applyBloom(scnCur.texture, tmpA);
-      scnCur = tmpA; tmpA = (tmpA === rtSCN1 ? rtSCN0 : rtSCN1);
+      scnCur = tmpA;
+      tmpA = tmpA === rtSCN1 ? rtSCN0 : rtSCN1;
     }
-    if (def.id === 'chrom') {
+    if (def.id === "chrom") {
       applyChrom(scnCur.texture, tmpA);
-      scnCur = tmpA; tmpA = (tmpA === rtSCN1 ? rtSCN0 : rtSCN1);
+      scnCur = tmpA;
+      tmpA = tmpA === rtSCN1 ? rtSCN0 : rtSCN1;
     }
-    if (def.id === 'grain') {
+    if (def.id === "grain") {
       applyGrain(scnCur.texture, tmpA, t);
-      scnCur = tmpA; tmpA = (tmpA === rtSCN1 ? rtSCN0 : rtSCN1);
+      scnCur = tmpA;
+      tmpA = tmpA === rtSCN1 ? rtSCN0 : rtSCN1;
     }
-    if (def.id === 'vignette') {
+    if (def.id === "vignette") {
       applyVignette(scnCur.texture, tmpA);
-      scnCur = tmpA; tmpA = (tmpA === rtSCN1 ? rtSCN0 : rtSCN1);
+      scnCur = tmpA;
+      tmpA = tmpA === rtSCN1 ? rtSCN0 : rtSCN1;
     }
 
     const prevRT = nodePreviewRT.get(def.id);
@@ -1050,7 +1257,7 @@ export function loop(): void {
   }
 
   {
-    const prevRT = nodePreviewRT.get('output');
+    const prevRT = nodePreviewRT.get("output");
     if (prevRT) {
       previewPass.uniforms.tInput.value = scnCur.texture;
       previewPass.uniforms.uExposure.value = 1.0;
@@ -1064,12 +1271,12 @@ export function loop(): void {
   finalPass.uniforms.uTime.value = t;
   renderPass(finalPass, null);
 
-  statusSub.textContent = `| ${W}×${H} | PR ${(renderer.getPixelRatio()).toFixed(2)} | ${appState.paused ? 'PAUSED' : 'LIVE'}`;
+  statusSub.textContent = `| ${W}×${H} | PR ${(renderer.getPixelRatio()).toFixed(2)} | ${appState.paused ? "PAUSED" : "LIVE"}`;
 
   const now = performance.now();
   if (now - lastPreviewTime > 200) {
     lastPreviewTime = now;
-    if ((nodeOverlay as HTMLElement).style.display !== 'none') {
+    if ((nodeOverlay as HTMLElement).style.display !== "none") {
       for (const [id] of nodePreviewRT) {
         blitPreviewToCanvas(id);
       }

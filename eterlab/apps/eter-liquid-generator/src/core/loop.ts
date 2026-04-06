@@ -1,10 +1,10 @@
 // ── Resize + render loop ──
 
-import { Clock } from 'three';
-import { params } from '../state/params';
-import { canvas, overlay, statusText } from '../ui/dom';
-import { renderer, scene, cam, uniforms } from './renderer';
-import { pushPinsToUniforms, drawOverlay } from './pins';
+import { Clock } from "three";
+import { params } from "../state/params";
+import { canvas, overlay, statusText } from "../ui/dom";
+import { renderer, scene, cam, uniforms } from "./renderer";
+import { pushPinsToUniforms, drawOverlay } from "./pins";
 
 // ── Resize ──
 let needsResize = true;
@@ -22,8 +22,8 @@ function resize(): void {
   // overlay en sync
   overlay.width = Math.floor(w * renderer.getPixelRatio());
   overlay.height = Math.floor(h * renderer.getPixelRatio());
-  overlay.style.width = w + 'px';
-  overlay.style.height = h + 'px';
+  overlay.style.width = w + "px";
+  overlay.style.height = h + "px";
 
   uniforms.uRes.value.set(w, h);
   statusText.textContent = `WebGL: OK | ${w}×${h} | DPR ${renderer.getPixelRatio().toFixed(2)}`;
@@ -31,7 +31,7 @@ function resize(): void {
   needsResize = false;
 }
 
-window.addEventListener('resize', requestResize);
+window.addEventListener("resize", requestResize);
 requestResize();
 
 // ── Clock ──

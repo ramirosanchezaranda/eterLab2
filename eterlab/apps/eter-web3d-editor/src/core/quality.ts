@@ -1,13 +1,13 @@
 /**
  * Sistema de Calidad Centralizado
- * 
+ *
  * Controla todos los aspectos de calidad visual:
- * 
+ *
  * 1. FORMA (Geometry):
  *    - tessellation: Resolución de malla para primitivas
  *    - metaballResolution: Resolución de isosuperficie para metaballs/SDF
  *    - Afecta: faceting, triangulation artifacts, curvatura suave
- * 
+ *
  * 2. BORDES (Render):
  *    - pixelRatio: Resolución del canvas (aliasing de silueta)
  *    - fxaa: Anti-aliasing de post-proceso
@@ -17,8 +17,8 @@
 
 export interface QualitySettings {
   // === IDENTIFICADOR ===
-  preset: 'low' | 'medium' | 'high' | 'ultra' | 'custom';
-  
+  preset: "low" | "medium" | "high" | "ultra" | "custom";
+
   // === FORMA (Geometry) ===
   /** Segmentos para esferas (widthSegments = heightSegments) */
   sphereSegments: number;
@@ -28,7 +28,7 @@ export interface QualitySettings {
   metaballResolution: number;
   /** Isolation value para metaballs (mayor = más suave) */
   metaballIsolation: number;
-  
+
   // === BORDES (Render) ===
   /** Ratio de píxeles del renderer */
   pixelRatio: number;
@@ -54,7 +54,7 @@ export interface QualitySettings {
  */
 export const QUALITY_PRESETS: Record<string, QualitySettings> = {
   low: {
-    preset: 'low',
+    preset: "low",
     // Forma - Baja tessellation = más rápido pero más facetado
     sphereSegments: 16,
     planeSegments: 16,
@@ -72,11 +72,11 @@ export const QUALITY_PRESETS: Record<string, QualitySettings> = {
     caEnabled: false,
     caAmount: 0,
     grainEnabled: false,
-    grainAmount: 0
+    grainAmount: 0,
   },
-  
+
   medium: {
-    preset: 'medium',
+    preset: "medium",
     // Forma - Tessellation moderada
     sphereSegments: 32,
     planeSegments: 32,
@@ -93,11 +93,11 @@ export const QUALITY_PRESETS: Record<string, QualitySettings> = {
     caEnabled: false, // Siempre desactivado por defecto
     caAmount: 0,
     grainEnabled: false,
-    grainAmount: 0
+    grainAmount: 0,
   },
-  
+
   high: {
-    preset: 'high',
+    preset: "high",
     // Forma - Alta tessellation = curvas suaves
     sphereSegments: 64,
     planeSegments: 64,
@@ -114,11 +114,11 @@ export const QUALITY_PRESETS: Record<string, QualitySettings> = {
     caEnabled: false,
     caAmount: 0,
     grainEnabled: false,
-    grainAmount: 0
+    grainAmount: 0,
   },
-  
+
   ultra: {
-    preset: 'ultra',
+    preset: "ultra",
     // Forma - Máxima tessellation = superficies perfectas
     sphereSegments: 128,
     planeSegments: 180,
@@ -135,8 +135,8 @@ export const QUALITY_PRESETS: Record<string, QualitySettings> = {
     caEnabled: false, // Incluso en ultra, CA arruina bordes
     caAmount: 0,
     grainEnabled: false,
-    grainAmount: 0
-  }
+    grainAmount: 0,
+  },
 };
 
 /**
@@ -159,27 +159,27 @@ export function onQualityChange(listener: QualityChangeListener): () => void {
 }
 
 function notifyListeners(changedKeys: string[]) {
-  listeners.forEach(listener => listener(quality, changedKeys));
+  listeners.forEach((listener) => listener(quality, changedKeys));
 }
 
 /**
  * Aplica un preset de calidad
  */
-export function setQualityPreset(presetName: 'low' | 'medium' | 'high' | 'ultra'): void {
+export function setQualityPreset(presetName: "low" | "medium" | "high" | "ultra"): void {
   const preset = QUALITY_PRESETS[presetName];
   if (!preset) {
     console.warn(`Preset "${presetName}" no encontrado`);
     return;
   }
-  
+
   const changedKeys: string[] = [];
-  Object.keys(preset).forEach(key => {
+  Object.keys(preset).forEach((key) => {
     if ((quality as any)[key] !== (preset as any)[key]) {
       changedKeys.push(key);
       (quality as any)[key] = (preset as any)[key];
     }
   });
-  
+
   if (changedKeys.length > 0) {
     console.log(`🎨 Calidad: ${presetName.toUpperCase()}`, quality);
     notifyListeners(changedKeys);
@@ -190,12 +190,12 @@ export function setQualityPreset(presetName: 'low' | 'medium' | 'high' | 'ultra'
  * Modifica un valor específico de calidad
  */
 export function setQualityValue<K extends keyof QualitySettings>(
-  key: K, 
-  value: QualitySettings[K]
+  key: K,
+  value: QualitySettings[K],
 ): void {
   if (quality[key] !== value) {
     quality[key] = value;
-    quality.preset = 'custom';
+    quality.preset = "custom";
     notifyListeners([key]);
   }
 }
@@ -205,13 +205,13 @@ export function setQualityValue<K extends keyof QualitySettings>(
  */
 export function getQualityLabel(): string {
   const labels: Record<string, string> = {
-    low: 'Low (Fast)',
-    medium: 'Medium',
-    high: 'High',
-    ultra: 'Ultra (Slow)',
-    custom: 'Custom'
+    low: "Low (Fast)",
+    medium: "Medium",
+    high: "High",
+    ultra: "Ultra (Slow)",
+    custom: "Custom",
   };
-  return labels[quality.preset] || 'Unknown';
+  return labels[quality.preset] || "Unknown";
 }
 
 /**

@@ -11,7 +11,7 @@ export function addSlider(
     step,
     get,
     set,
-    fmt = (v: number) => v.toFixed(2)
+    fmt = (v: number) => v.toFixed(2),
   }: {
     label: string;
     tip?: string;
@@ -21,7 +21,7 @@ export function addSlider(
     get: () => number;
     set: (v: number) => void;
     fmt?: (v: number) => string;
-  }
+  },
 ) {
   const wrap = document.createElement("div");
   wrap.className = "slider";
@@ -60,7 +60,7 @@ export function addSlider(
 
 export function firstPhysicalMaterial(obj: any): THREE.MeshPhysicalMaterial | null {
   if (!obj) return null;
-  
+
   if (obj instanceof MarchingCubes && obj.material) {
     const mat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
     if (mat && (mat as any).isMeshPhysicalMaterial) {
@@ -78,6 +78,6 @@ export function firstPhysicalMaterial(obj: any): THREE.MeshPhysicalMaterial | nu
       }
     }
   });
-  
+
   return found;
 }

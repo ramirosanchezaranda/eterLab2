@@ -1,5 +1,4 @@
-
-export const deform = { enabled: 0, amount: 0.20, scale: 2.2, speed: 0.35 };
+export const deform = { enabled: 0, amount: 0.2, scale: 2.2, speed: 0.35 };
 
 export function applyDeformToMaterial(material: any) {
   material.userData._deformPatched = true;
@@ -11,7 +10,9 @@ export function applyDeformToMaterial(material: any) {
     shader.uniforms.uDeformSpeed = { value: deform.speed };
 
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", `
+      .replace(
+        "#include <common>",
+        `
         #include <common>
         uniform float uTime;
         uniform float uDeformEnabled;
@@ -41,8 +42,11 @@ export function applyDeformToMaterial(material: any) {
           float y2 = mix(x3,x4,f.y);
           return mix(y1,y2,f.z);
         }
-      `)
-      .replace("#include <begin_vertex>", `
+      `,
+      )
+      .replace(
+        "#include <begin_vertex>",
+        `
         #include <begin_vertex>
         if(uDeformEnabled > 0.5){
           float t = uTime * uDeformSpeed;
@@ -50,7 +54,8 @@ export function applyDeformToMaterial(material: any) {
           float n = noise3(p) - 0.5;
           transformed += normal * (n * uDeformAmount);
         }
-      `);
+      `,
+      );
 
     material.userData._shader = shader;
   };

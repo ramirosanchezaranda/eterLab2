@@ -12,13 +12,13 @@ import {
   Vector4,
   SRGBColorSpace,
   ACESFilmicToneMapping,
-} from 'three';
+} from "three";
 
-import vertexShader from '../shaders/vertex.glsl?raw';
-import fragmentShader from '../shaders/liquid.frag?raw';
-import { params, MAX_PINS } from '../state/params';
-import { canvas, bgTopEl, bgBottomEl, glassTintEl, lightColorEl } from '../ui/dom';
-import { hexToRgb01 } from '../ui/helpers';
+import vertexShader from "../shaders/vertex.glsl?raw";
+import fragmentShader from "../shaders/liquid.frag?raw";
+import { params, MAX_PINS } from "../state/params";
+import { canvas, bgTopEl, bgBottomEl, glassTintEl, lightColorEl } from "../ui/dom";
+import { hexToRgb01 } from "../ui/helpers";
 
 // ── Renderer ──
 export const renderer = new WebGLRenderer({
@@ -26,7 +26,7 @@ export const renderer = new WebGLRenderer({
   antialias: true,
   alpha: false,
   preserveDrawingBuffer: true,
-  powerPreference: 'high-performance',
+  powerPreference: "high-performance",
 });
 renderer.setClearColor(0x000000, 1);
 renderer.outputColorSpace = SRGBColorSpace;
@@ -47,46 +47,46 @@ export const uniforms = {
   uSeed: { value: params.seed },
 
   // glass
-  uSpeed:      { value: params.speed },
-  uWarp:       { value: params.warp },
-  uThickness:  { value: params.thickness },
-  uIor:        { value: params.ior },
+  uSpeed: { value: params.speed },
+  uWarp: { value: params.warp },
+  uThickness: { value: params.thickness },
+  uIor: { value: params.ior },
   uDispersion: { value: params.dispersion },
-  uFilm:       { value: params.film },
+  uFilm: { value: params.film },
 
   // post
-  uContrast:   { value: params.contrast },
+  uContrast: { value: params.contrast },
   uSaturation: { value: params.saturation },
-  uVignette:   { value: params.vignette },
+  uVignette: { value: params.vignette },
 
   // render
-  uExposure:     { value: params.exposure },
+  uExposure: { value: params.exposure },
   uQualitySteps: { value: params.qualitySteps },
 
   // shape
-  uShapeType:   { value: params.shapeType },
-  uShapeSize:   { value: params.shapeSize },
-  uShapeRound:  { value: params.shapeRound },
-  uTorus:       { value: new Vector2(params.torusR1, params.torusR2) },
-  uCapsule:     { value: new Vector2(params.capsuleLen, params.capsuleRad) },
+  uShapeType: { value: params.shapeType },
+  uShapeSize: { value: params.shapeSize },
+  uShapeRound: { value: params.shapeRound },
+  uTorus: { value: new Vector2(params.torusR1, params.torusR2) },
+  uCapsule: { value: new Vector2(params.capsuleLen, params.capsuleRad) },
   uSmoothUnion: { value: params.smoothUnion },
 
   // pins
-  uPinCount:   { value: 0 },
-  uPins:       { value: uPins },
-  uPinW:       { value: uPinW },
-  uPinGlobal:  { value: params.pinGlobal },
+  uPinCount: { value: 0 },
+  uPins: { value: uPins },
+  uPinW: { value: uPinW },
+  uPinGlobal: { value: params.pinGlobal },
   uPinFalloff: { value: params.pinFalloff },
 
   // colors
-  uBgTop:      { value: new Vector3(...hexToRgb01(bgTopEl.value)) },
-  uBgBottom:   { value: new Vector3(...hexToRgb01(bgBottomEl.value)) },
-  uTint:       { value: new Vector3(...hexToRgb01(glassTintEl.value)) },
+  uBgTop: { value: new Vector3(...hexToRgb01(bgTopEl.value)) },
+  uBgBottom: { value: new Vector3(...hexToRgb01(bgBottomEl.value)) },
+  uTint: { value: new Vector3(...hexToRgb01(glassTintEl.value)) },
   uLightColor: { value: new Vector3(...hexToRgb01(lightColorEl.value)) },
 
   // light
-  uLightYaw:   { value: params.lightYaw },
-  uLightElev:  { value: params.lightElev },
+  uLightYaw: { value: params.lightYaw },
+  uLightElev: { value: params.lightElev },
   uLightPower: { value: params.lightPower },
 };
 
@@ -102,32 +102,32 @@ scene.add(quad);
 export function refreshUniformsFromParams(): void {
   uniforms.uSeed.value = params.seed;
 
-  uniforms.uSpeed.value      = params.speed;
-  uniforms.uWarp.value       = params.warp;
-  uniforms.uThickness.value  = params.thickness;
-  uniforms.uIor.value        = params.ior;
+  uniforms.uSpeed.value = params.speed;
+  uniforms.uWarp.value = params.warp;
+  uniforms.uThickness.value = params.thickness;
+  uniforms.uIor.value = params.ior;
   uniforms.uDispersion.value = params.dispersion;
-  uniforms.uFilm.value       = params.film;
+  uniforms.uFilm.value = params.film;
 
-  uniforms.uContrast.value   = params.contrast;
+  uniforms.uContrast.value = params.contrast;
   uniforms.uSaturation.value = params.saturation;
-  uniforms.uVignette.value   = params.vignette;
+  uniforms.uVignette.value = params.vignette;
 
-  uniforms.uExposure.value     = params.exposure;
+  uniforms.uExposure.value = params.exposure;
   uniforms.uQualitySteps.value = params.qualitySteps;
 
-  uniforms.uShapeType.value   = params.shapeType;
-  uniforms.uShapeSize.value   = params.shapeSize;
-  uniforms.uShapeRound.value  = params.shapeRound;
+  uniforms.uShapeType.value = params.shapeType;
+  uniforms.uShapeSize.value = params.shapeSize;
+  uniforms.uShapeRound.value = params.shapeRound;
   uniforms.uTorus.value.set(params.torusR1, params.torusR2);
   uniforms.uCapsule.value.set(params.capsuleLen, params.capsuleRad);
   uniforms.uSmoothUnion.value = params.smoothUnion;
 
-  uniforms.uPinGlobal.value  = params.pinGlobal;
+  uniforms.uPinGlobal.value = params.pinGlobal;
   uniforms.uPinFalloff.value = params.pinFalloff;
 
-  uniforms.uLightYaw.value   = params.lightYaw;
-  uniforms.uLightElev.value  = params.lightElev;
+  uniforms.uLightYaw.value = params.lightYaw;
+  uniforms.uLightElev.value = params.lightElev;
   uniforms.uLightPower.value = params.lightPower;
 
   renderer.toneMappingExposure = params.exposure;

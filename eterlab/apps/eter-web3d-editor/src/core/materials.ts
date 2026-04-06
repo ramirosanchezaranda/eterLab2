@@ -25,18 +25,20 @@ export interface LiquidGlassOptions {
  * Liquid Glass Material - Vidrio refractivo premium
  * Para ese look "liquid glass / iridescent refractive"
  */
-export function createLiquidGlassMaterial(opts?: Partial<LiquidGlassOptions>): THREE.MeshPhysicalMaterial {
+export function createLiquidGlassMaterial(
+  opts?: Partial<LiquidGlassOptions>,
+): THREE.MeshPhysicalMaterial {
   const m = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
     metalness: opts?.metalness ?? 0.0,
     roughness: opts?.roughness ?? 0.06,
 
     transmission: opts?.transmission ?? 1.0, // vidrio real (usa refraction)
-    ior: opts?.ior ?? 1.45,                 // 1.33 agua | 1.45 vidrio | 1.5+
-    thickness: opts?.thickness ?? 1.0,      // "volumen" del vidrio
+    ior: opts?.ior ?? 1.45, // 1.33 agua | 1.45 vidrio | 1.5+
+    thickness: opts?.thickness ?? 1.0, // "volumen" del vidrio
     transparent: true,
 
-    clearcoat: opts?.clearcoat ?? 1.0,      // capa glossy extra
+    clearcoat: opts?.clearcoat ?? 1.0, // capa glossy extra
     clearcoatRoughness: opts?.clearcoatRoughness ?? 0.02,
 
     attenuationColor: new THREE.Color(opts?.attenuationColor ?? "#ffffff"),
@@ -58,10 +60,10 @@ export interface ThinFilmParams {
  */
 export function enableThinFilmIridescence(
   material: THREE.MeshPhysicalMaterial,
-  params?: Partial<ThinFilmParams>
+  params?: Partial<ThinFilmParams>,
 ): THREE.MeshPhysicalMaterial {
   const strength = params?.strength ?? 0.65; // 0..1
-  const scale = params?.scale ?? 2.8;        // frecuencia del patrón
+  const scale = params?.scale ?? 2.8; // frecuencia del patrón
 
   material.onBeforeCompile = (shader) => {
     shader.uniforms.uIriStrength = { value: strength };
@@ -82,7 +84,7 @@ export function enableThinFilmIridescence(
          vec3 d = vec3(0.00, 0.10, 0.20);
          return a + b*cos(6.28318*(c*t + d));
        }
-      `
+      `,
     );
 
     // 1) calculamos un "edge factor" según ángulo de vista
@@ -94,7 +96,7 @@ export function enableThinFilmIridescence(
        float edge = pow(1.0 - ndv, 2.0); // más color en bordes
        float t = fract(edge * uIriScale);
        vec3 iri = iriPalette(t);
-      `
+      `,
     );
 
     // 2) teñimos la componente especular (lo más "real" para este efecto)
@@ -103,7 +105,7 @@ export function enableThinFilmIridescence(
       `#include <lights_fragment_end>
        // teñir highlights sin destruir el vidrio
        reflectedLight.specular *= mix(vec3(1.0), iri, uIriStrength * edge);
-      `
+      `,
     );
   };
 
@@ -115,33 +117,33 @@ export function enableThinFilmIridescence(
  * Presets listos para usar
  */
 export function makeLiquidGlassSubtle(): THREE.MeshPhysicalMaterial {
-  const mat = createLiquidGlassMaterial({ 
-    roughness: 0.10, 
-    ior: 1.42, 
-    thickness: 1.0, 
-    envMapIntensity: 1.0 
+  const mat = createLiquidGlassMaterial({
+    roughness: 0.1,
+    ior: 1.42,
+    thickness: 1.0,
+    envMapIntensity: 1.0,
   });
   enableThinFilmIridescence(mat, { strength: 0.35, scale: 2.2 });
   return mat;
 }
 
 export function makeLiquidGlassEditorial(): THREE.MeshPhysicalMaterial {
-  const mat = createLiquidGlassMaterial({ 
-    roughness: 0.06, 
-    ior: 1.48, 
-    thickness: 1.4, 
-    envMapIntensity: 1.25 
+  const mat = createLiquidGlassMaterial({
+    roughness: 0.06,
+    ior: 1.48,
+    thickness: 1.4,
+    envMapIntensity: 1.25,
   });
   enableThinFilmIridescence(mat, { strength: 0.65, scale: 2.8 });
   return mat;
 }
 
 export function makeLiquidGlassAggressive(): THREE.MeshPhysicalMaterial {
-  const mat = createLiquidGlassMaterial({ 
-    roughness: 0.035, 
-    ior: 1.52, 
-    thickness: 1.8, 
-    envMapIntensity: 1.6 
+  const mat = createLiquidGlassMaterial({
+    roughness: 0.035,
+    ior: 1.52,
+    thickness: 1.8,
+    envMapIntensity: 1.6,
   });
   enableThinFilmIridescence(mat, { strength: 0.9, scale: 3.6 });
   return mat;
@@ -162,7 +164,7 @@ export function makeChrome(): THREE.MeshPhysicalMaterial {
     clearcoat: 1.0,
     clearcoatRoughness: 0.02,
     envMapIntensity: 2.0,
-    reflectivity: 1.0
+    reflectivity: 1.0,
   });
 }
 
@@ -179,7 +181,7 @@ export function makeGlass(): THREE.MeshPhysicalMaterial {
     ior: 1.5,
     envMapIntensity: 1.8,
     clearcoat: 0.5,
-    clearcoatRoughness: 0.1
+    clearcoatRoughness: 0.1,
   });
 }
 
@@ -198,7 +200,7 @@ export function makeIridescent(): THREE.MeshPhysicalMaterial {
     iridescence: 1.5,
     iridescenceIOR: 1.8,
     iridescenceThicknessRange: [100, 600],
-    envMapIntensity: 1.5
+    envMapIntensity: 1.5,
   });
 }
 
@@ -221,7 +223,7 @@ export function makeWater(): THREE.MeshPhysicalMaterial {
     clearcoat: 0.3,
     clearcoatRoughness: 0.0,
     transparent: true,
-    opacity: 0.95
+    opacity: 0.95,
   });
 }
 
@@ -239,7 +241,7 @@ export function makeDeepWater(): THREE.MeshPhysicalMaterial {
     envMapIntensity: 0.8,
     attenuationColor: new THREE.Color(0x004466),
     attenuationDistance: 2.0,
-    transparent: true
+    transparent: true,
   });
 }
 
@@ -256,7 +258,7 @@ export function makeMercury(): THREE.MeshPhysicalMaterial {
     envMapIntensity: 3.0,
     reflectivity: 1.0,
     sheen: 0.5,
-    sheenColor: new THREE.Color(0x8888aa)
+    sheenColor: new THREE.Color(0x8888aa),
   });
 }
 
@@ -275,7 +277,7 @@ export function makeHoney(): THREE.MeshPhysicalMaterial {
     attenuationColor: new THREE.Color(0xcc6600),
     attenuationDistance: 1.5,
     clearcoat: 0.8,
-    clearcoatRoughness: 0.1
+    clearcoatRoughness: 0.1,
   });
 }
 
@@ -295,7 +297,7 @@ export function makeOil(): THREE.MeshPhysicalMaterial {
     iridescenceIOR: 1.3,
     iridescenceThicknessRange: [200, 1000],
     clearcoat: 1.0,
-    clearcoatRoughness: 0.0
+    clearcoatRoughness: 0.0,
   });
 }
 
@@ -308,9 +310,9 @@ export function makeOil(): THREE.MeshPhysicalMaterial {
  * Usa la misma técnica que Liquid Glass para shader confiable
  */
 export function makeGradientLiquid(
-  colorA: string = '#8B5CF6', // Morado
-  colorB: string = '#EC4899', // Rosa
-  colorC: string = '#F97316'  // Naranja
+  colorA: string = "#8B5CF6", // Morado
+  colorB: string = "#EC4899", // Rosa
+  colorC: string = "#F97316", // Naranja
 ): THREE.MeshPhysicalMaterial {
   const mat = new THREE.MeshPhysicalMaterial({
     color: 0xffffff,
@@ -348,7 +350,7 @@ export function makeGradientLiquid(
            return mix(b, c, (t - 0.5) * 2.0);
          }
        }
-      `
+      `,
     );
 
     // Calcular gradiente basado en normal y view (igual que thin-film)
@@ -366,7 +368,7 @@ export function makeGradientLiquid(
        float gradT = fract(posY + posX + ndv * 0.5 + timeOffset + 0.5);
        
        vec3 gradientColor = gradientMix3(uColorA, uColorB, uColorC, gradT);
-      `
+      `,
     );
 
     // Aplicar el gradiente al color difuso (después de las luces)
@@ -378,7 +380,7 @@ export function makeGradientLiquid(
        reflectedLight.indirectDiffuse *= gradientColor;
        // Tinte sutil en especular para cohesión
        reflectedLight.directSpecular *= mix(vec3(1.0), gradientColor, 0.3);
-      `
+      `,
     );
 
     // Guardar referencia para actualizar uTime en el loop
@@ -388,7 +390,7 @@ export function makeGradientLiquid(
   mat.userData.isGradientLiquid = true;
   mat.userData.gradientColors = { colorA, colorB, colorC };
   mat.needsUpdate = true;
-  
+
   return mat;
 }
 
@@ -396,19 +398,19 @@ export function makeGradientLiquid(
  * Presets de Gradient Liquid
  */
 export function makeGradientLiquidSunset(): THREE.MeshPhysicalMaterial {
-  return makeGradientLiquid('#8B5CF6', '#EC4899', '#F97316'); // Morado → Rosa → Naranja
+  return makeGradientLiquid("#8B5CF6", "#EC4899", "#F97316"); // Morado → Rosa → Naranja
 }
 
 export function makeGradientLiquidOcean(): THREE.MeshPhysicalMaterial {
-  return makeGradientLiquid('#06B6D4', '#3B82F6', '#8B5CF6'); // Cyan → Azul → Morado
+  return makeGradientLiquid("#06B6D4", "#3B82F6", "#8B5CF6"); // Cyan → Azul → Morado
 }
 
 export function makeGradientLiquidNeon(): THREE.MeshPhysicalMaterial {
-  return makeGradientLiquid('#22D3EE', '#A855F7', '#F43F5E'); // Cyan → Púrpura → Rosa
+  return makeGradientLiquid("#22D3EE", "#A855F7", "#F43F5E"); // Cyan → Púrpura → Rosa
 }
 
 export function makeGradientLiquidAurora(): THREE.MeshPhysicalMaterial {
-  return makeGradientLiquid('#10B981', '#6366F1', '#EC4899'); // Verde → Índigo → Rosa
+  return makeGradientLiquid("#10B981", "#6366F1", "#EC4899"); // Verde → Índigo → Rosa
 }
 
 // ========================================
@@ -433,7 +435,7 @@ export function makeHolographic(): THREE.MeshPhysicalMaterial {
     clearcoat: 1.0,
     clearcoatRoughness: 0.0,
     specularIntensity: 2.0,
-    specularColor: new THREE.Color(0xff88ff)
+    specularColor: new THREE.Color(0xff88ff),
   });
 }
 
@@ -452,7 +454,7 @@ export function makeNeonGlow(): THREE.MeshPhysicalMaterial {
     emissiveIntensity: 0.5,
     envMapIntensity: 1.0,
     clearcoat: 0.5,
-    clearcoatRoughness: 0.1
+    clearcoatRoughness: 0.1,
   });
 }
 
@@ -472,7 +474,7 @@ export function makePlasma(): THREE.MeshPhysicalMaterial {
     envMapIntensity: 2.0,
     iridescence: 0.8,
     iridescenceIOR: 1.5,
-    iridescenceThicknessRange: [100, 300]
+    iridescenceThicknessRange: [100, 300],
   });
 }
 
@@ -490,7 +492,7 @@ export function makeObsidian(): THREE.MeshPhysicalMaterial {
     envMapIntensity: 2.5,
     clearcoat: 1.0,
     clearcoatRoughness: 0.0,
-    reflectivity: 1.0
+    reflectivity: 1.0,
   });
 }
 
@@ -510,7 +512,7 @@ export function makeCrystal(): THREE.MeshPhysicalMaterial {
     envMapIntensity: 2.0,
     clearcoat: 0.5,
     clearcoatRoughness: 0.0,
-    specularIntensity: 1.5
+    specularIntensity: 1.5,
   });
 
   (mat as any).dispersion = 0.1; // Dispersión cromática (si existe en runtime)
@@ -528,7 +530,7 @@ export function makeFrostedGlass(): THREE.MeshPhysicalMaterial {
     transmission: 0.9,
     thickness: 0.8,
     ior: 1.5,
-    envMapIntensity: 0.8
+    envMapIntensity: 0.8,
   });
 }
 
@@ -548,7 +550,7 @@ export function makePearl(): THREE.MeshPhysicalMaterial {
     envMapIntensity: 1.2,
     iridescence: 0.3,
     iridescenceIOR: 1.3,
-    iridescenceThicknessRange: [200, 500]
+    iridescenceThicknessRange: [200, 500],
   });
 }
 
@@ -563,7 +565,7 @@ export function makeVelvet(): THREE.MeshPhysicalMaterial {
     sheen: 1.0,
     sheenRoughness: 0.5,
     sheenColor: new THREE.Color(0xff00ff),
-    envMapIntensity: 0.3
+    envMapIntensity: 0.3,
   });
 }
 
@@ -578,7 +580,7 @@ export function makeCeramic(): THREE.MeshPhysicalMaterial {
     clearcoat: 1.0,
     clearcoatRoughness: 0.05,
     envMapIntensity: 1.0,
-    reflectivity: 0.5
+    reflectivity: 0.5,
   });
 }
 
@@ -592,7 +594,7 @@ export function makeGold(): THREE.MeshPhysicalMaterial {
     roughness: 0.1,
     envMapIntensity: 2.0,
     clearcoat: 0.3,
-    clearcoatRoughness: 0.1
+    clearcoatRoughness: 0.1,
   });
 }
 
@@ -606,7 +608,7 @@ export function makeRoseGold(): THREE.MeshPhysicalMaterial {
     roughness: 0.15,
     envMapIntensity: 1.8,
     clearcoat: 0.2,
-    clearcoatRoughness: 0.1
+    clearcoatRoughness: 0.1,
   });
 }
 
@@ -619,7 +621,7 @@ export function makeCopper(): THREE.MeshPhysicalMaterial {
     metalness: 1.0,
     roughness: 0.25,
     envMapIntensity: 1.5,
-    clearcoat: 0.1
+    clearcoat: 0.1,
   });
 }
 
@@ -650,7 +652,7 @@ export const materialPresets: Record<string, () => THREE.MeshPhysicalMaterial> =
   ceramic: makeCeramic,
   gold: makeGold,
   roseGold: makeRoseGold,
-  copper: makeCopper
+  copper: makeCopper,
 };
 
 /**
@@ -664,7 +666,7 @@ export function applyMaterialPreset(presetFn: () => THREE.Material) {
     if (selected.material) {
       const oldMaterial = selected.material;
       if (Array.isArray(oldMaterial)) {
-        oldMaterial.forEach(m => m?.dispose?.());
+        oldMaterial.forEach((m) => m?.dispose?.());
       } else {
         oldMaterial?.dispose?.();
       }

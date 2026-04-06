@@ -21,10 +21,10 @@ export function createGizmo(config: GizmoConfig): TransformControls {
   const { camera, domElement, scene, orbit } = config;
 
   const gizmo = new TransformControls(camera, domElement);
-  
+
   // Marcar como no seleccionable recursivamente
   markGizmoAsNonSelectable(gizmo);
-  
+
   // Agregar a la escena (cast necesario por tipos de Three.js)
   scene.add(gizmo as unknown as THREE.Object3D);
 
@@ -48,7 +48,7 @@ export function applySplineDefaults(gizmo: TransformControls): void {
   gizmo.setMode("translate");
   gizmo.setSpace("local");
   gizmo.size = 0.9;
-  
+
   // Mostrar todos los ejes por defecto
   gizmo.showX = true;
   gizmo.showY = true;
@@ -58,11 +58,14 @@ export function applySplineDefaults(gizmo: TransformControls): void {
 /**
  * Configura snapping para precisión
  */
-export function setGizmoSnapping(gizmo: TransformControls, options: {
-  translation?: number;
-  rotation?: number;
-  scale?: number;
-}): void {
+export function setGizmoSnapping(
+  gizmo: TransformControls,
+  options: {
+    translation?: number;
+    rotation?: number;
+    scale?: number;
+  },
+): void {
   if (options.translation !== undefined) {
     gizmo.setTranslationSnap(options.translation);
   }
@@ -95,11 +98,14 @@ export function disableSnapping(gizmo: TransformControls): void {
 /**
  * Configura ejes visibles
  */
-export function setGizmoAxes(gizmo: TransformControls, axes: {
-  x?: boolean;
-  y?: boolean;
-  z?: boolean;
-}): void {
+export function setGizmoAxes(
+  gizmo: TransformControls,
+  axes: {
+    x?: boolean;
+    y?: boolean;
+    z?: boolean;
+  },
+): void {
   if (axes.x !== undefined) gizmo.showX = axes.x;
   if (axes.y !== undefined) gizmo.showY = axes.y;
   if (axes.z !== undefined) gizmo.showZ = axes.z;
@@ -108,22 +114,25 @@ export function setGizmoAxes(gizmo: TransformControls, axes: {
 /**
  * Cambia modo del gizmo
  */
-export function setGizmoMode(gizmo: TransformControls, mode: 'translate' | 'rotate' | 'scale'): void {
+export function setGizmoMode(
+  gizmo: TransformControls,
+  mode: "translate" | "rotate" | "scale",
+): void {
   gizmo.setMode(mode);
 }
 
 /**
  * Cambia espacio del gizmo
  */
-export function setGizmoSpace(gizmo: TransformControls, space: 'local' | 'world'): void {
+export function setGizmoSpace(gizmo: TransformControls, space: "local" | "world"): void {
   gizmo.setSpace(space);
 }
 
 /**
  * Toggle entre local y world
  */
-export function toggleGizmoSpace(gizmo: TransformControls): 'local' | 'world' {
-  const newSpace = gizmo.space === 'local' ? 'world' : 'local';
+export function toggleGizmoSpace(gizmo: TransformControls): "local" | "world" {
+  const newSpace = gizmo.space === "local" ? "world" : "local";
   gizmo.setSpace(newSpace);
   return newSpace;
 }
@@ -137,10 +146,10 @@ function markGizmoAsNonSelectable(gizmo: TransformControls): void {
     obj.userData._isGizmo = true;
     obj.children?.forEach(markRecursive);
   };
-  
+
   // Marcar el propio TransformControls
   markRecursive(gizmo as unknown as THREE.Object3D);
-  
+
   // Marcar el gizmo interno si existe
   if ((gizmo as any)._gizmo) {
     markRecursive((gizmo as any)._gizmo);
@@ -152,7 +161,7 @@ function markGizmoAsNonSelectable(gizmo: TransformControls): void {
  */
 export function isPartOfGizmo(obj: THREE.Object3D | null, gizmo: TransformControls): boolean {
   if (!obj) return false;
-  
+
   let current: THREE.Object3D | null = obj;
   while (current) {
     if (current === (gizmo as unknown as THREE.Object3D)) return true;
@@ -167,10 +176,10 @@ export function isPartOfGizmo(obj: THREE.Object3D | null, gizmo: TransformContro
  */
 export function attachToGizmo(gizmo: TransformControls, obj: THREE.Object3D | null): void {
   gizmo.detach();
-  
+
   if (!obj) return;
   if (obj.userData?.locked) return;
-  
+
   gizmo.attach(obj);
 }
 

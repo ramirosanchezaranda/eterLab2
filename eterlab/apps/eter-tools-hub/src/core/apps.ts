@@ -5,7 +5,7 @@ export interface App {
   href: string;
   desc: string;
   meta: string[];
-  type: 'main' | 'lab';
+  type: "main" | "lab";
 }
 
 export const APPS: App[] = [
@@ -15,7 +15,7 @@ export const APPS: App[] = [
     href: "apps/eter-web3d-editor/index.html",
     desc: "Editor 3D estilo Spline: primitivas, gizmos W/E/R, import GLB, materiales y post.",
     meta: ["Primitivas", "Gizmos", "GLB", "PostFX"],
-    type: "main"
+    type: "main",
   },
   {
     title: "ETER • Liquid Generator",
@@ -23,7 +23,7 @@ export const APPS: App[] = [
     href: "apps/eter-liquid-generator/index.html",
     desc: "Generador de efectos liquid / metaballs con materiales glass, chrome e iridescent.",
     meta: ["Metaballs", "Liquid", "Bloom", "Export"],
-    type: "main"
+    type: "main",
   },
   {
     title: "ETER • Web3D Sandbox",
@@ -31,7 +31,7 @@ export const APPS: App[] = [
     href: "apps/eter-web3d-sandbox/index.html",
     desc: "Sandbox 3D para probar presets, materiales y post sin depender de HDR externos.",
     meta: ["Presets", "Studio Env", "PostFX", "Export"],
-    type: "lab"
+    type: "lab",
   },
   {
     title: "ETER • 2Design / FX",
@@ -39,7 +39,7 @@ export const APPS: App[] = [
     href: "apps/eter-2design/index.html",
     desc: "Aplicación de efectos visuales y filtros gráficos (TOOLS.APP).",
     meta: ["FX", "2D", "Design", "Filters"],
-    type: "main"
+    type: "main",
   },
   {
     title: "ETER • Liquid Lab",
@@ -47,7 +47,7 @@ export const APPS: App[] = [
     href: "apps/eter-liquid-lab/index.html",
     desc: "Laboratorio experimental para shaders, materiales y features nuevas.",
     meta: ["Shaders", "Experimentos", "R&D"],
-    type: "lab"
+    type: "lab",
   },
   {
     title: "ETER • Nodes Lab",
@@ -55,6 +55,6 @@ export const APPS: App[] = [
     href: "apps/eter-nodes-lab/index.html",
     desc: "Base para sistema tipo TouchDesigner: nodos, sliders y pipeline visual.",
     meta: ["Nodes", "Sliders", "Pipeline"],
-    type: "lab"
-  }
+    type: "lab",
+  },
 ];

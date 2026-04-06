@@ -3,14 +3,41 @@
 
 import * as THREE from "three";
 import { canvas, bgColorEl, presetListEl } from "../ui/dom";
-import { scene, camera, orbit, backPlate, dof, bokehPass, key, fill, rim, amb, shadowCatcherMat } from "./scene";
-import { selected, getSelectableRoots, setSelected, refreshLayers, clearSelectableObjects } from "./objects";
-import { matRobotClean, matGlass, matChrome, firstPhysicalMaterial, getMaterialSnapshot, applyMaterialSnapshot } from "./materials";
+import {
+  scene,
+  camera,
+  orbit,
+  backPlate,
+  dof,
+  bokehPass,
+  key,
+  fill,
+  rim,
+  amb,
+  shadowCatcherMat,
+} from "./scene";
+import {
+  selected,
+  getSelectableRoots,
+  setSelected,
+  refreshLayers,
+  clearSelectableObjects,
+} from "./objects";
+import {
+  matRobotClean,
+  matGlass,
+  matChrome,
+  firstPhysicalMaterial,
+  getMaterialSnapshot,
+  applyMaterialSnapshot,
+} from "./materials";
 import { draw, getSmoothedOverlayPoints, makeExtrudeMeshFromOverlayPoints } from "./draw";
 
 // ── Callback injection (set from main.ts) ─────────
 let _refreshAllUI = () => {};
-export function setPresetsRefreshAllUI(fn) { _refreshAllUI = fn; }
+export function setPresetsRefreshAllUI(fn) {
+  _refreshAllUI = fn;
+}
 
 // ── localStorage ──────────────────────────────────
 const PRESET_KEY = "eter_studio_presets_v2";
@@ -21,7 +48,9 @@ function loadPresets() {
     if (!raw) return [];
     const data = JSON.parse(raw);
     return Array.isArray(data) ? data : [];
-  } catch { return []; }
+  } catch {
+    return [];
+  }
 }
 
 function savePresets(list) {
@@ -46,7 +75,8 @@ function serializeObject(root) {
     material: getMaterialSnapshot(firstPhysicalMaterial(root)),
   };
   if (kind === "drawmesh") base.draw = root.userData._draw || null;
-  if (kind === "glb") base.note = "GLB objects can't be reloaded without the file; this is a placeholder.";
+  if (kind === "glb")
+    base.note = "GLB objects can't be reloaded without the file; this is a placeholder.";
   return base;
 }
 
@@ -54,11 +84,14 @@ function deserializeObject(data) {
   const kind = data.kind;
   let obj = null;
 
-  if (kind === "sphere")  obj = new THREE.Mesh(new THREE.SphereGeometry(0.55, 96, 96), matRobotClean());
-  if (kind === "plane")   obj = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.0), matRobotClean());
-  if (kind === "box")     obj = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), matRobotClean());
-  if (kind === "torus")   obj = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.18, 64, 160), matRobotClean());
-  if (kind === "capsule") obj = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 0.9, 16, 64), matRobotClean());
+  if (kind === "sphere")
+    obj = new THREE.Mesh(new THREE.SphereGeometry(0.55, 96, 96), matRobotClean());
+  if (kind === "plane") obj = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.0), matRobotClean());
+  if (kind === "box") obj = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.9, 0.9), matRobotClean());
+  if (kind === "torus")
+    obj = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.18, 64, 160), matRobotClean());
+  if (kind === "capsule")
+    obj = new THREE.Mesh(new THREE.CapsuleGeometry(0.35, 0.9, 16, 64), matRobotClean());
 
   if (kind === "drawmesh") {
     const d = data.draw;
@@ -93,7 +126,7 @@ function deserializeObject(data) {
   obj.scale.fromArray(data.scale || [1, 1, 1]);
 
   obj.userData._rootSelectable = true;
-  obj.userData.visible = (data.visible !== false);
+  obj.userData.visible = data.visible !== false;
   obj.userData.locked = !!data.locked;
   obj.userData._kind = kind;
 
@@ -114,7 +147,10 @@ export function serializeScene() {
       bg: bgColorEl.value,
       dof: { ...dof },
       lights: {
-        key: key.intensity, fill: fill.intensity, rim: rim.intensity, amb: amb.intensity,
+        key: key.intensity,
+        fill: fill.intensity,
+        rim: rim.intensity,
+        amb: amb.intensity,
         shadowDarkness: shadowCatcherMat.opacity,
         keyPos: key.position.toArray(),
         fillPos: fill.position.toArray(),
@@ -165,7 +201,10 @@ export function applySceneData(data) {
   for (const od of data.objects) {
     if (od.kind === "glb") continue; // can't reload without file
     const obj = deserializeObject(od);
-    if (obj) { scene.add(obj); created.push(obj); }
+    if (obj) {
+      scene.add(obj);
+      created.push(obj);
+    }
   }
 
   // camera

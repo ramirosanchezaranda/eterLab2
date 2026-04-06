@@ -9,7 +9,9 @@ import { matRobotClean } from "./materials";
 
 // ── Callback injection (set from main.ts) ─────────
 let _refreshAllUI = () => {};
-export function setRefreshAllUI(fn) { _refreshAllUI = fn; }
+export function setRefreshAllUI(fn) {
+  _refreshAllUI = fn;
+}
 
 // ── Selection state ───────────────────────────────
 export let selected = null;
@@ -24,7 +26,10 @@ export function getSelectableRoots() {
 
 function isInTransformGizmo(object) {
   let o = object;
-  while (o) { if (o === transform) return true; o = o.parent; }
+  while (o) {
+    if (o === transform) return true;
+    o = o.parent;
+  }
   return false;
 }
 
@@ -32,7 +37,7 @@ export function setSelected(obj) {
   selected = obj;
   transform.detach();
   if (obj && !obj.userData?.locked) transform.attach(obj);
-  selName.textContent = obj ? (obj.name || obj.type) : "—";
+  selName.textContent = obj ? obj.name || obj.type : "—";
   _refreshAllUI();
   refreshLayers();
 }
@@ -40,17 +45,21 @@ export function setSelected(obj) {
 // ── Solo ──────────────────────────────────────────
 export function applySolo() {
   if (!soloTarget) {
-    for (const o of getSelectableRoots()) o.visible = (o.userData.visible !== false);
+    for (const o of getSelectableRoots()) o.visible = o.userData.visible !== false;
     return;
   }
-  for (const o of getSelectableRoots()) o.visible = (o === soloTarget) && (o.userData.visible !== false);
+  for (const o of getSelectableRoots())
+    o.visible = o === soloTarget && o.userData.visible !== false;
 }
 
 // ── Layers ────────────────────────────────────────
 export function refreshLayers() {
   layersEl.innerHTML = "";
   const roots = getSelectableRoots();
-  if (!roots.length) { layersEl.innerHTML = `<div class="hint">No objects.</div>`; return; }
+  if (!roots.length) {
+    layersEl.innerHTML = `<div class="hint">No objects.</div>`;
+    return;
+  }
 
   for (const o of roots) {
     const row = document.createElement("div");
@@ -65,9 +74,14 @@ export function refreshLayers() {
     });
 
     const eye = document.createElement("button");
-    eye.className = "iconbtn" + ((o.userData.visible !== false) ? " active" : "");
+    eye.className = "iconbtn" + (o.userData.visible !== false ? " active" : "");
     eye.textContent = "👁";
-    eye.onclick = (ev) => { ev.stopPropagation(); o.userData.visible = !(o.userData.visible !== false); applySolo(); refreshLayers(); };
+    eye.onclick = (ev) => {
+      ev.stopPropagation();
+      o.userData.visible = !(o.userData.visible !== false);
+      applySolo();
+      refreshLayers();
+    };
 
     const lock = document.createElement("button");
     lock.className = "iconbtn" + (o.userData.locked ? " active" : "");
@@ -75,14 +89,22 @@ export function refreshLayers() {
     lock.onclick = (ev) => {
       ev.stopPropagation();
       o.userData.locked = !o.userData.locked;
-      if (selected === o) { transform.detach(); if (!o.userData.locked) transform.attach(o); }
+      if (selected === o) {
+        transform.detach();
+        if (!o.userData.locked) transform.attach(o);
+      }
       refreshLayers();
     };
 
     const pin = document.createElement("button");
-    pin.className = "iconbtn" + ((soloTarget === o) ? " active" : "");
+    pin.className = "iconbtn" + (soloTarget === o ? " active" : "");
     pin.textContent = "🧷";
-    pin.onclick = (ev) => { ev.stopPropagation(); soloTarget = (soloTarget === o) ? null : o; applySolo(); refreshLayers(); };
+    pin.onclick = (ev) => {
+      ev.stopPropagation();
+      soloTarget = soloTarget === o ? null : o;
+      applySolo();
+      refreshLayers();
+    };
 
     row.onclick = () => setSelected(o);
     row.append(name, eye, lock, pin);
@@ -105,7 +127,7 @@ export function setDrawCallbacks(clearFn, drawFn, resetFn) {
 export function setToolMode(mode) {
   toolMode = mode;
   toolModePill.textContent = "mode: " + mode;
-  overlay.style.pointerEvents = (mode === "draw" || mode === "edit") ? "auto" : "none";
+  overlay.style.pointerEvents = mode === "draw" || mode === "edit" ? "auto" : "none";
   if (mode === "select") {
     _clearOverlay();
     _resetDragPoint();
@@ -253,7 +275,10 @@ fileGlb.addEventListener("change", () => {
       frameSelected();
     },
     undefined,
-    (err) => { console.error(err); alert("No se pudo cargar GLB/GLTF."); },
+    (err) => {
+      console.error(err);
+      alert("No se pudo cargar GLB/GLTF.");
+    },
   );
 });
 
@@ -264,7 +289,9 @@ export function frameSelected() {
   const size = box.getSize(new THREE.Vector3()).length();
   const center = box.getCenter(new THREE.Vector3());
   orbit.target.copy(center);
-  camera.position.copy(center).add(new THREE.Vector3(1, 0.7, 1).normalize().multiplyScalar(Math.max(2.2, size * 1.2)));
+  camera.position
+    .copy(center)
+    .add(new THREE.Vector3(1, 0.7, 1).normalize().multiplyScalar(Math.max(2.2, size * 1.2)));
   camera.near = Math.max(0.01, size / 120);
   camera.far = Math.max(80, size * 40);
   camera.updateProjectionMatrix();

@@ -1,7 +1,7 @@
 // ── Material presets y liquid glass ──
 
-import * as THREE from 'three';
-import { appState } from '../state/app';
+import * as THREE from "three";
+import { appState } from "../state/app";
 
 export function makeChrome(): THREE.MeshPhysicalMaterial {
   return new THREE.MeshPhysicalMaterial({
@@ -60,7 +60,7 @@ export function makeLiquidGlassMaterial(): THREE.MeshPhysicalMaterial {
     shader.uniforms.uLiquidScale = { value: appState.liquid.scale };
     shader.uniforms.uLiquidSpeed = { value: appState.liquid.speed };
     shader.fragmentShader = shader.fragmentShader.replace(
-      '#include <normal_fragment_maps>',
+      "#include <normal_fragment_maps>",
       `
       #include <normal_fragment_maps>
       if(uLiquidEnabled > 0.5){
@@ -70,7 +70,7 @@ export function makeLiquidGlassMaterial(): THREE.MeshPhysicalMaterial {
         float n2 = sin((uv.x+uv.y)*1.7 - t*0.9);
         float amt = (n*0.6 + n2*0.4) * uLiquidDist;
         normal = normalize(normal + vec3(amt, -amt, amt*0.6));
-      }`
+      }`,
     );
     m.userData._shader = shader;
   };

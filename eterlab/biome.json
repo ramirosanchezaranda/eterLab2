@@ -16,11 +16,6 @@
     "lineWidth": 100
   },
   "files": {
-    "includes": [
-      "apps/**/*.ts",
-      "apps/**/*.tsx",
-      "!node_modules/**",
-      "!dist/**"
-    ]
+    "includes": ["apps/**/*.ts", "apps/**/*.tsx", "!node_modules/**", "!dist/**"]
   }
 }

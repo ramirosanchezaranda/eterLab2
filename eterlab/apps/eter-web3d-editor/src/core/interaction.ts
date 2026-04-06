@@ -19,7 +19,7 @@ export function initCanvasInteraction(
   transform: any,
   ground: THREE.Object3D | null,
   applySoloFn: () => void,
-  setSoloTarget: (obj: THREE.Object3D | null) => void
+  setSoloTarget: (obj: THREE.Object3D | null) => void,
 ) {
   raycaster = new THREE.Raycaster();
   mouse = new THREE.Vector2();
@@ -34,13 +34,15 @@ export function initCanvasInteraction(
     mouse.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
 
     raycaster.setFromCamera(mouse, camera);
-    const hits = raycaster.intersectObjects(scene.children, true)
-      .filter(h =>
-        h.object &&
-        (h.object as any).isMesh &&
-        h.object !== ground &&
-        !h.object.userData?._neverSelect &&
-        !isInTransformGizmo(h.object)
+    const hits = raycaster
+      .intersectObjects(scene.children, true)
+      .filter(
+        (h) =>
+          h.object &&
+          (h.object as any).isMesh &&
+          h.object !== ground &&
+          !h.object.userData?._neverSelect &&
+          !isInTransformGizmo(h.object),
       );
 
     if (hits.length) {
@@ -57,5 +59,5 @@ export function initCanvasInteraction(
     }
   });
 
-  console.log('✅ Canvas interaction initialized');
+  console.log("✅ Canvas interaction initialized");
 }

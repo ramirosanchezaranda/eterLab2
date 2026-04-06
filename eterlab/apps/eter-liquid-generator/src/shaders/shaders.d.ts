@@ -1,21 +1,21 @@
 // Vite: importar shaders GLSL como strings (?raw)
-declare module '*.glsl?raw' {
+declare module "*.glsl?raw" {
   const value: string;
   export default value;
 }
-declare module '*.frag?raw' {
+declare module "*.frag?raw" {
   const value: string;
   export default value;
 }
-declare module '*.vert?raw' {
+declare module "*.vert?raw" {
   const value: string;
   export default value;
 }
-declare module '*.glsl' {
+declare module "*.glsl" {
   const value: string;
   export default value;
 }
-declare module '*.frag' {
+declare module "*.frag" {
   const value: string;
   export default value;
 }

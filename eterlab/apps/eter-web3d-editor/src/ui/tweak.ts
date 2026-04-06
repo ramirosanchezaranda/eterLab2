@@ -15,11 +15,7 @@ function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
 
-export function initTweakControls(
-  canvas: HTMLCanvasElement,
-  bloomPass: any,
-  caPass: any
-) {
+export function initTweakControls(canvas: HTMLCanvasElement, bloomPass: any, caPass: any) {
   canvas.addEventListener("pointerdown", (e) => {
     if (!e.shiftKey) return;
     tweaking = true;
@@ -55,11 +51,7 @@ export function initTweakControls(
       refreshMaterialUI();
     } else {
       bloomPass.strength = clamp(bloomPass.strength + dx, 0, 2.5);
-      caPass.uniforms.uAmount.value = clamp(
-        caPass.uniforms.uAmount.value - dy * 0.002,
-        0,
-        0.01
-      );
+      caPass.uniforms.uAmount.value = clamp(caPass.uniforms.uAmount.value - dy * 0.002, 0, 0.01);
       refreshPostUI();
     }
   });
@@ -73,8 +65,8 @@ export function initTweakControls(
       bloomPass.strength = clamp(bloomPass.strength - delta, 0, 2.5);
       refreshPostUI();
     },
-    { passive: false }
+    { passive: false },
   );
 
-  console.log('✅ Tweak controls initialized');
+  console.log("✅ Tweak controls initialized");
 }

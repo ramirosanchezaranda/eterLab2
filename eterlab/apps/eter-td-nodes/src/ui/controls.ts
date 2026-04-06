@@ -1,8 +1,8 @@
 // ── Controles UI, teclado y presets ──
 
-import { camera, orbit, transform } from '../core/scene';
-import { appState, togglePaused } from '../state/app';
-import { settings, nodeDefs, nodeState, nodePos } from '../state/settings';
+import { camera, orbit, transform } from "../core/scene";
+import { appState, togglePaused } from "../state/app";
+import { settings, nodeDefs, nodeState, nodePos } from "../state/settings";
 import {
   btnAddSphere,
   btnAddTorus,
@@ -19,7 +19,7 @@ import {
   bgAEl,
   bgBEl,
   globalModeEl,
-} from './dom';
+} from "./dom";
 import {
   addSphere,
   addTorus,
@@ -29,31 +29,38 @@ import {
   frameSelected,
   refreshLayers,
   objects,
-} from '../core/objects';
-import { refreshMaterialUI, bindMaterialInputs } from './material';
-import { refreshRenderUI, refreshBGUI } from './sliders';
-import { resize, applyGlobalMode, setMouseEnabled, getMouseEnabled } from '../core/post';
+} from "../core/objects";
+import { refreshMaterialUI, bindMaterialInputs } from "./material";
+import { refreshRenderUI, refreshBGUI } from "./sliders";
+import { resize, applyGlobalMode, setMouseEnabled, getMouseEnabled } from "../core/post";
 
 function updatePauseButton(): void {
-  btnPause.textContent = appState.paused ? 'Play' : 'Pause';
+  btnPause.textContent = appState.paused ? "Play" : "Pause";
 }
 
 export function bindControls(): void {
   btnAddSphere.onclick = () => addSphere(matColorEl.value, emColorEl.value);
   btnAddTorus.onclick = () => addTorus(matColorEl.value, emColorEl.value);
-  btnAddParticles.onclick = () => addParticles('particles');
-  btnAddSmoke.onclick = () => addParticles('smoke');
+  btnAddParticles.onclick = () => addParticles("particles");
+  btnAddSmoke.onclick = () => addParticles("smoke");
   btnDelete.onclick = deleteSelected;
   btnClear.onclick = clearAll;
   btnFrame.onclick = frameSelected;
-  btnPause.onclick = () => { togglePaused(); updatePauseButton(); };
+  btnPause.onclick = () => {
+    togglePaused();
+    updatePauseButton();
+  };
 
-  window.addEventListener('keydown', (e) => {
-    if (e.key === 'w' || e.key === 'W') transform.setMode('translate');
-    if (e.key === 'e' || e.key === 'E') transform.setMode('rotate');
-    if (e.key === 'r' || e.key === 'R') transform.setMode('scale');
-    if (e.key === 'Delete') deleteSelected();
-    if (e.key === ' ') { e.preventDefault(); togglePaused(); updatePauseButton(); }
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "w" || e.key === "W") transform.setMode("translate");
+    if (e.key === "e" || e.key === "E") transform.setMode("rotate");
+    if (e.key === "r" || e.key === "R") transform.setMode("scale");
+    if (e.key === "Delete") deleteSelected();
+    if (e.key === " ") {
+      e.preventDefault();
+      togglePaused();
+      updatePauseButton();
+    }
   });
 
   bindMaterialInputs();
@@ -65,7 +72,7 @@ export function bindControls(): void {
 function serialize() {
   return {
     version: 1,
-    meta: { name: 'ETER_BG_PRESET', ts: Date.now() },
+    meta: { name: "ETER_BG_PRESET", ts: Date.now() },
     camera: {
       pos: camera.position.toArray(),
       target: orbit.target.toArray(),
@@ -73,32 +80,45 @@ function serialize() {
     },
     render: { quality: settings.renderQuality },
     bg: {
-      A: bgAEl.value, B: bgBEl.value,
+      A: bgAEl.value,
+      B: bgBEl.value,
       ...settings.bg,
     },
     nodes: {
       globalMode: globalModeEl.value,
       mouseEnabled: getMouseEnabled(),
-      defs: nodeDefs.map(d => ({ id: d.id, scope: d.scope, enabled: d.enabled })),
+      defs: nodeDefs.map((d) => ({ id: d.id, scope: d.scope, enabled: d.enabled })),
       state: JSON.parse(JSON.stringify(nodeState)),
       pos: JSON.parse(JSON.stringify(nodePos)),
     },
-    objects: objects.map(o => ({
-      type: (o as any).isPoints ? ((o.name || '').startsWith('smoke') ? 'smoke' : 'particles') : ((o.name || '').startsWith('torus') ? 'torus' : 'sphere'),
+    objects: objects.map((o) => ({
+      type: (o as any).isPoints
+        ? (o.name || "").startsWith("smoke")
+          ? "smoke"
+          : "particles"
+        : (o.name || "").startsWith("torus")
+          ? "torus"
+          : "sphere",
       name: o.name,
-      transform: { pos: o.position.toArray(), rot: [o.rotation.x, o.rotation.y, o.rotation.z], scale: o.scale.toArray() },
-      material: (o as any).material?.isMeshPhysicalMaterial ? {
-        color: '#' + (o as any).material.color.getHexString(),
-        emissive: '#' + (o as any).material.emissive.getHexString(),
-        metalness: (o as any).material.metalness,
-        roughness: (o as any).material.roughness,
-        transmission: (o as any).material.transmission ?? 0,
-        thickness: (o as any).material.thickness ?? 0,
-        ior: (o as any).material.ior ?? 1.45,
-        envMapIntensity: (o as any).material.envMapIntensity ?? 1.2,
-        clearcoat: (o as any).material.clearcoat ?? 0,
-        clearcoatRoughness: (o as any).material.clearcoatRoughness ?? 0.1,
-      } : null,
+      transform: {
+        pos: o.position.toArray(),
+        rot: [o.rotation.x, o.rotation.y, o.rotation.z],
+        scale: o.scale.toArray(),
+      },
+      material: (o as any).material?.isMeshPhysicalMaterial
+        ? {
+            color: "#" + (o as any).material.color.getHexString(),
+            emissive: "#" + (o as any).material.emissive.getHexString(),
+            metalness: (o as any).material.metalness,
+            roughness: (o as any).material.roughness,
+            transmission: (o as any).material.transmission ?? 0,
+            thickness: (o as any).material.thickness ?? 0,
+            ior: (o as any).material.ior ?? 1.45,
+            envMapIntensity: (o as any).material.envMapIntensity ?? 1.2,
+            clearcoat: (o as any).material.clearcoat ?? 0,
+            clearcoatRoughness: (o as any).material.clearcoatRoughness ?? 0.1,
+          }
+        : null,
     })),
   };
 }
@@ -131,10 +151,10 @@ function deserialize(p: any): void {
 
     if (Array.isArray(p.nodes.defs)) {
       for (const d of p.nodes.defs) {
-        const def = nodeDefs.find(x => x.id === d.id);
+        const def = nodeDefs.find((x) => x.id === d.id);
         if (def) {
           def.scope = d.scope || def.scope;
-          def.enabled = (d.enabled !== undefined) ? d.enabled : def.enabled;
+          def.enabled = d.enabled !== undefined ? d.enabled : def.enabled;
         }
       }
     }
@@ -154,10 +174,10 @@ function deserialize(p: any): void {
   clearAll();
   if (Array.isArray(p.objects)) {
     for (const o of p.objects) {
-      if (o.type === 'sphere') addSphere(matColorEl.value, emColorEl.value);
-      else if (o.type === 'torus') addTorus(matColorEl.value, emColorEl.value);
-      else if (o.type === 'particles') addParticles('particles');
-      else if (o.type === 'smoke') addParticles('smoke');
+      if (o.type === "sphere") addSphere(matColorEl.value, emColorEl.value);
+      else if (o.type === "torus") addTorus(matColorEl.value, emColorEl.value);
+      else if (o.type === "particles") addParticles("particles");
+      else if (o.type === "smoke") addParticles("smoke");
 
       const last = objects[objects.length - 1];
       if (!last) continue;
@@ -169,16 +189,19 @@ function deserialize(p: any): void {
         last.scale.fromArray(o.transform.scale || [1, 1, 1]);
       }
       if (o.material && (last as any).material?.isMeshPhysicalMaterial) {
-        (last as any).material.color.set(o.material.color || '#ffffff');
-        (last as any).material.emissive.set(o.material.emissive || '#000000');
+        (last as any).material.color.set(o.material.color || "#ffffff");
+        (last as any).material.emissive.set(o.material.emissive || "#000000");
         (last as any).material.metalness = o.material.metalness ?? (last as any).material.metalness;
         (last as any).material.roughness = o.material.roughness ?? (last as any).material.roughness;
-        (last as any).material.transmission = o.material.transmission ?? (last as any).material.transmission;
+        (last as any).material.transmission =
+          o.material.transmission ?? (last as any).material.transmission;
         (last as any).material.thickness = o.material.thickness ?? (last as any).material.thickness;
         (last as any).material.ior = o.material.ior ?? (last as any).material.ior;
-        (last as any).material.envMapIntensity = o.material.envMapIntensity ?? (last as any).material.envMapIntensity;
+        (last as any).material.envMapIntensity =
+          o.material.envMapIntensity ?? (last as any).material.envMapIntensity;
         (last as any).material.clearcoat = o.material.clearcoat ?? (last as any).material.clearcoat;
-        (last as any).material.clearcoatRoughness = o.material.clearcoatRoughness ?? (last as any).material.clearcoatRoughness;
+        (last as any).material.clearcoatRoughness =
+          o.material.clearcoatRoughness ?? (last as any).material.clearcoatRoughness;
         (last as any).material.needsUpdate = true;
       }
     }
@@ -193,21 +216,24 @@ function deserialize(p: any): void {
 
 function savePreset(): void {
   const p = serialize();
-  const key = 'eter_bg_preset';
+  const key = "eter_bg_preset";
   localStorage.setItem(key, JSON.stringify(p));
-  alert('Preset guardado en localStorage (eter_bg_preset).');
+  alert("Preset guardado en localStorage (eter_bg_preset).");
 }
 
 function loadPreset(): void {
-  const key = 'eter_bg_preset';
+  const key = "eter_bg_preset";
   const raw = localStorage.getItem(key);
-  if (!raw) { alert('No hay preset guardado.'); return; }
+  if (!raw) {
+    alert("No hay preset guardado.");
+    return;
+  }
   try {
     const p = JSON.parse(raw);
     deserialize(p);
-    alert('Preset cargado.');
+    alert("Preset cargado.");
   } catch (e) {
     console.error(e);
-    alert('No se pudo cargar preset (JSON invalido).');
+    alert("No se pudo cargar preset (JSON invalido).");
   }
 }

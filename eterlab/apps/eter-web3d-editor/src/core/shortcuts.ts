@@ -3,16 +3,11 @@
  */
 
 import type { TransformControls } from "three/addons/controls/TransformControls.js";
-import { 
-  enablePrecisionSnapping, 
-  disableSnapping, 
-  toggleGizmoSpace,
-  setGizmoMode 
-} from "./gizmo";
+import { enablePrecisionSnapping, disableSnapping, toggleGizmoSpace, setGizmoMode } from "./gizmo";
 
 export interface ShortcutCallbacks {
-  onModeChange?: (mode: 'translate' | 'rotate' | 'scale') => void;
-  onSpaceChange?: (space: 'local' | 'world') => void;
+  onModeChange?: (mode: "translate" | "rotate" | "scale") => void;
+  onSpaceChange?: (space: "local" | "world") => void;
   onSnappingChange?: (enabled: boolean) => void;
 }
 
@@ -23,11 +18,11 @@ let toastTimeout: ReturnType<typeof setTimeout> | null = null;
  * Muestra un toast temporal en pantalla
  */
 function showToast(message: string): void {
-  let toast = document.getElementById('gizmo-toast');
-  
+  let toast = document.getElementById("gizmo-toast");
+
   if (!toast) {
-    toast = document.createElement('div');
-    toast.id = 'gizmo-toast';
+    toast = document.createElement("div");
+    toast.id = "gizmo-toast";
     toast.style.cssText = `
       position: fixed;
       bottom: 80px;
@@ -48,13 +43,13 @@ function showToast(message: string): void {
     `;
     document.body.appendChild(toast);
   }
-  
+
   toast.textContent = message;
-  toast.style.opacity = '1';
-  
+  toast.style.opacity = "1";
+
   if (toastTimeout) clearTimeout(toastTimeout);
   toastTimeout = setTimeout(() => {
-    if (toast) toast.style.opacity = '0';
+    if (toast) toast.style.opacity = "0";
   }, 1200);
 }
 
@@ -66,66 +61,66 @@ function showToast(message: string): void {
  */
 export function bindGizmoShortcuts(
   gizmo: TransformControls,
-  callbacks?: ShortcutCallbacks
+  callbacks?: ShortcutCallbacks,
 ): () => void {
   const handleKeyDown = (e: KeyboardEvent) => {
     // Ignorar si estamos escribiendo en un input
     if (isTypingInInput(e.target as Element)) return;
-    
+
     const key = e.key.toLowerCase();
-    
+
     switch (key) {
-      case 'w':
-        setGizmoMode(gizmo, 'translate');
-        callbacks?.onModeChange?.('translate');
-        showToast('↔️ Move (W)');
+      case "w":
+        setGizmoMode(gizmo, "translate");
+        callbacks?.onModeChange?.("translate");
+        showToast("↔️ Move (W)");
         break;
-        
-      case 'e':
-        setGizmoMode(gizmo, 'rotate');
-        callbacks?.onModeChange?.('rotate');
-        showToast('🔄 Rotate (E)');
+
+      case "e":
+        setGizmoMode(gizmo, "rotate");
+        callbacks?.onModeChange?.("rotate");
+        showToast("🔄 Rotate (E)");
         break;
-        
-      case 'r':
-        setGizmoMode(gizmo, 'scale');
-        callbacks?.onModeChange?.('scale');
-        showToast('↕️ Scale (R)');
+
+      case "r":
+        setGizmoMode(gizmo, "scale");
+        callbacks?.onModeChange?.("scale");
+        showToast("↕️ Scale (R)");
         break;
-        
-      case 'g':
+
+      case "g":
         const newSpace = toggleGizmoSpace(gizmo);
         callbacks?.onSpaceChange?.(newSpace);
         showToast(`🌐 Space: ${newSpace.toUpperCase()}`);
         break;
     }
-    
+
     // Shift para snapping (usar e.shiftKey es más confiable)
     if (e.shiftKey && !snappingEnabled) {
       snappingEnabled = true;
       enablePrecisionSnapping(gizmo);
       callbacks?.onSnappingChange?.(true);
-      showToast('📐 Snapping: ON');
+      showToast("📐 Snapping: ON");
     }
   };
-  
+
   const handleKeyUp = (e: KeyboardEvent) => {
     // Cuando se suelta Shift
     if (!e.shiftKey && snappingEnabled) {
       snappingEnabled = false;
       disableSnapping(gizmo);
       callbacks?.onSnappingChange?.(false);
-      showToast('📐 Snapping: OFF');
+      showToast("📐 Snapping: OFF");
     }
   };
-  
-  window.addEventListener('keydown', handleKeyDown);
-  window.addEventListener('keyup', handleKeyUp);
-  
+
+  window.addEventListener("keydown", handleKeyDown);
+  window.addEventListener("keyup", handleKeyUp);
+
   // Retorna función de cleanup
   return () => {
-    window.removeEventListener('keydown', handleKeyDown);
-    window.removeEventListener('keyup', handleKeyUp);
+    window.removeEventListener("keydown", handleKeyDown);
+    window.removeEventListener("keyup", handleKeyUp);
   };
 }
 
@@ -136,9 +131,9 @@ function isTypingInInput(target: Element | null): boolean {
   if (!target) return false;
   const tagName = target.tagName.toLowerCase();
   return (
-    tagName === 'input' ||
-    tagName === 'textarea' ||
-    tagName === 'select' ||
+    tagName === "input" ||
+    tagName === "textarea" ||
+    tagName === "select" ||
     (target as HTMLElement).isContentEditable
   );
 }
@@ -148,10 +143,14 @@ function isTypingInInput(target: Element | null): boolean {
  */
 export function getModeIcon(mode: string): string {
   switch (mode) {
-    case 'translate': return '↔️';
-    case 'rotate': return '🔄';
-    case 'scale': return '↕️';
-    default: return '•';
+    case "translate":
+      return "↔️";
+    case "rotate":
+      return "🔄";
+    case "scale":
+      return "↕️";
+    default:
+      return "•";
   }
 }
 
@@ -159,5 +158,5 @@ export function getModeIcon(mode: string): string {
  * Muestra indicador de espacio (opcional, para UI)
  */
 export function getSpaceLabel(space: string): string {
-  return space === 'local' ? 'Local' : 'World';
+  return space === "local" ? "Local" : "World";
 }
