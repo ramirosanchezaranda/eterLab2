@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ETER • Liquid Generator (Pins + Shapes)</title>
+</head>
+
+<body>
+    <div class="app">
+        <aside class="left">
+            <div class="brand">
+                <span>[*] <b>ETER.LIQUID</b></span>
+                <span class="pill">raymarch + pins + deform</span>
+            </div>
+
+            <div class="panel">
+                <div class="section-title">/SCENE</div>
+
+                <div class="toolbar">
+                    <button class="btn primary" id="btnNewSeed"
+                        title="Cambia la semilla del ruido y la micro-variación del render.">New Seed</button>
+                    <button class="btn" id="btnPlayPause"
+                        title="Pausa/reanuda animaciones. También con Space.">Pause</button>
+                    <button class="btn" id="btnReset"
+                        title="Reinicia parámetros visuales a valores base.">Reset</button>
+                </div>
+
+                <div class="section-title">/SHAPE</div>
+                <div class="row"
+                    title="Tipo de forma base que se renderiza. Pins pueden ser metaballs o deformadores según el modo.">
+                    <span>Base</span>
+                    <select id="shapeType" style="width:220px;">
+                        <option value="0">Metaballs (pins = balls)</option>
+                        <option value="1">Sphere (pins = deform)</option>
+                        <option value="2">Round Box (pins = deform)</option>
+                        <option value="3">Torus (pins = deform)</option>
+                        <option value="4">Capsule (pins = deform)</option>
+                    </select>
+                </div>
+
+                <div class="sliders" id="slidersShape"></div>
+
+                <div class="section-title">/PINS</div>
+                <div class="hint">
+                    <b>Ctrl + click/drag</b> = crear pin o mover pin.<br>
+                    <b>Click</b> = seleccionar pin. <b>Delete</b> = borrar pin seleccionado.<br>
+                    ⚠️ Render usa <b>hasta 64 pins</b> a la vez (si tenés más, prioriza los de mayor “Weight”).
+                </div>
+
+                <div class="toolbar">
+                    <button class="btn" id="btnAddPin"
+                        title="Agrega un pin en el centro (también podés Ctrl+click).">Add Pin</button>
+                    <button class="btn" id="btnDeletePin" title="Borra el pin seleccionado (o tecla Delete).">Delete
+                        Pin</button>
+                    <button class="btn" id="btnClearPins" title="Borra todos los pins.">Clear</button>
+                </div>
+
+                <div class="pins" id="pinsList"></div>
+
+                <div class="section-title">/PIN (SELECTED)</div>
+                <div class="row"><span>Selected</span><span class="pill" id="pinSelLabel">—</span></div>
+                <div class="sliders" id="slidersPin"></div>
+
+                <div class="section-title">/COLORS</div>
+                <div class="grid2">
+                    <div class="row" style="margin:0;" title="Color del cielo / parte superior del fondo.">
+                        <span>BG Top</span><input type="color" id="bgTop" value="#05060a">
+                    </div>
+                    <div class="row" style="margin:0;" title="Color del piso / parte inferior del fondo.">
+                        <span>BG Bottom</span><input type="color" id="bgBottom" value="#ffffff">
+                    </div>
+                    <div class="row" style="margin:0;"
+                        title="Tinte del vidrio. Multiplica el color final del material.">
+                        <span>Glass Tint</span><input type="color" id="glassTint" value="#ffffff">
+                    </div>
+                    <div class="row" style="margin:0;" title="Color principal de luz especular / highlights.">
+                        <span>Light</span><input type="color" id="lightColor" value="#ffffff">
+                    </div>
+                </div>
+
+                <div class="section-title">/RENDER</div>
+                <div class="sliders" id="slidersRender"></div>
+
+                <div class="section-title">/EXPORT</div>
+                <div class="toolbar">
+                    <button class="btn" id="btnPng" title="Exporta un PNG del canvas.">PNG</button>
+                    <button class="btn" id="btnRec" title="Graba video WebM del canvas.">Record</button>
+                    <button class="btn" id="btnStop" disabled
+                        title="Detiene la grabación y descarga el archivo.">Stop</button>
+                </div>
+
+                <div class="section-title">/HELP</div>
+                <div class="hint">
+                    • Navegación: no hay cámara (es full-screen).<br>
+                    • <span class="kbd">Ctrl</span> + drag: creás/movés pins (quedan fijos al soltar).<br>
+                    • Modo Metaballs: cada pin es una esfera (radio + weight).<br>
+                    • Otros modos: pins deforman la forma (weight +/− empuja/mete).<br>
+                    • “Warp” agrega ondulación tipo líquido (noise). “Thickness/IOR/Dispersion/Film” = look “glass”.<br>
+                </div>
+            </div>
+        </aside>
+
+        <main class="right">
+            <div class="top-right"><span class="status-dot"></span><span id="statusText">WebGL: …</span></div>
+            <canvas id="c"></canvas>
+            <canvas id="overlay" class="overlay"></canvas>
+        </main>
+    </div>
+
+    <script type="module" src="./src/main.ts"></script>
+</body>
+
+</html>

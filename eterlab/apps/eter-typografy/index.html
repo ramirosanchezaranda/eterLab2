@@ -1,0 +1,94 @@
+<!doctype html>
+<!-- This is an HTML file containing the ETER Liquid Lab, a single-file web application laboratory for experimenting with shaders, materials, and new features without affecting production code. -->
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ETER • Liquid Lab (single HTML) — FIXED</title>
+
+</head>
+
+<body>
+<div class="app">
+  <aside class="left">
+    <div class="brand">
+      <span>[*] <b>ETER.LIQUID</b></span>
+      <span class="pill">metaballs + liquid glass</span>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">/SCENE</div>
+      <div class="toolbar">
+        <button class="btn primary" id="btnAddMetaballs">Add Metaballs</button>
+        <button class="btn" id="btnNewMeta">New (seed)</button>
+        <button class="btn" id="btnAddGlassCard">Add Glass Card</button>
+        <button class="btn" id="btnAddText">Add Text</button>
+        <button class="btn" id="btnDelete">Delete</button>
+      </div>
+
+      <div class="toolbar">
+        <label class="btn">
+          Import GLB
+          <input class="file" id="fileGlb" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json">
+        </label>
+        <button class="btn" id="btnFrame">Frame</button>
+        <button class="btn" id="btnPlayPause">Pause</button>
+      </div>
+
+      <div class="section-title">/LAYERS</div>
+      <div class="hint">Click para seleccionar. 👁 visible · 🔒 lock · 🧷 solo</div>
+      <div class="layers" id="layers"></div>
+
+      <div class="section-title">/SELECTED</div>
+      <div class="row"><span>Object</span><span class="pill" id="selName">—</span></div>
+      <div class="row"><span>Tool</span><span class="pill"><span class="kbd">W</span> move · <span class="kbd">E</span> rotate · <span class="kbd">R</span> scale</span></div>
+      <div class="row"><span>Mouse tweak</span><span class="pill"><span class="kbd">Shift</span> + drag = material/post</span></div>
+    </div>
+
+    <div class="panel" style="margin-top:12px;">
+      <div class="section-title">/BACKGROUND</div>
+      <div class="grid2">
+        <div class="row" style="margin:0;"><span>BG</span><input type="color" id="bgColor" value="#000000"></div>
+        <div class="row" style="margin:0;"><span>Accent</span><input type="color" id="accentColor" value="#ffffff"></div>
+      </div>
+
+      <div class="section-title">/MATERIAL</div>
+      <div class="toolbar">
+        <button class="btn" id="matGlass">Glass</button>
+        <button class="btn" id="matIridescent">Iridescent</button>
+        <button class="btn" id="matChrome">Chrome</button>
+      </div>
+      <div class="grid2">
+        <div class="row" style="margin:0;"><span>Color</span><input type="color" id="matColor" value="#ffffff"></div>
+        <div class="row" style="margin:0;"><span>Emissive</span><input type="color" id="emColor" value="#000000"></div>
+      </div>
+      <div class="sliders" id="slidersMaterial"></div>
+
+      <div class="section-title">/TEXT</div>
+      <div class="toolbar">
+        <input id="textValue" type="text" value="Liquid Glass" style="width:220px;">
+        <input type="color" id="textColor" value="#ffffff">
+      </div>
+      <div class="sliders" id="slidersText"></div>
+
+      <div class="section-title">/POST</div>
+      <div class="sliders" id="slidersPost"></div>
+
+      <div class="section-title">/EXPORT</div>
+      <div class="toolbar">
+        <button class="btn" id="btnPng">PNG</button>
+        <button class="btn" id="btnRec">Record</button>
+        <button class="btn" id="btnStop" disabled>Stop</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="right">
+    <div class="top-right"><span class="status-dot"></span><span id="statusText">WebGL: …</span></div>
+    <canvas id="c"></canvas>
+  </main>
+</div>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

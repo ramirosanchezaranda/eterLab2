@@ -1,0 +1,165 @@
+<!doctype html>
+<!-- eter-draw-lab — Vite modular build -->
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ETER • Draw Lab — modular Vite build</title>
+  <!-- CSS injected by Vite from src/styles/base.css -->
+</head>
+
+<body>
+<div class="app">
+  <!-- LEFT -->
+  <aside class="left">
+    <div class="brand">
+      <span>[*] <b>ETER.STUDIO</b></span>
+      <span class="pill">v2 • edit points • smooth • presets</span>
+    </div>
+
+    <div class="panel">
+      <div class="section-title">/SCENE</div>
+      <div class="toolbar">
+        <button class="btn primary" id="btnAddSphere">Add Sphere</button>
+        <button class="btn" id="btnAddPlane">Add Plane</button>
+        <button class="btn" id="btnAddDrawMesh">Add Draw Mesh</button>
+        <button class="btn" id="btnDelete">Delete</button>
+      </div>
+
+      <div class="toolbar">
+        <label class="btn">
+          Import GLB
+          <input class="file" id="fileGlb" type="file" accept=".glb,.gltf,model/gltf-binary,model/gltf+json">
+        </label>
+        <button class="btn" id="btnFrame">Frame</button>
+        <button class="btn" id="btnPng">PNG</button>
+      </div>
+
+      <div class="section-title">/LAYERS</div>
+      <div class="hint">Click para seleccionar. 👁 visible · 🔒 lock · 🧷 solo</div>
+      <div class="layers" id="layers"></div>
+
+      <div class="section-title">/SELECTED</div>
+      <div class="row"><span>Object</span><span class="pill" id="selName">—</span></div>
+      <div class="row"><span>Tool</span><span class="pill"><span class="kbd">W</span> move · <span class="kbd">E</span> rotate · <span class="kbd">R</span> scale</span></div>
+      <div class="row"><span>Delete</span><span class="pill"><span class="kbd">Del</span></span></div>
+    </div>
+
+    <div class="panel" style="margin-top:12px;">
+      <div class="section-title">/RENDER</div>
+      <div class="row"><span>Background</span><input type="color" id="bgColor" value="#ffffff"></div>
+
+      <div class="section-title">/DOF</div>
+      <div class="sliders" id="slidersDof"></div>
+
+      <div class="section-title">/LIGHT</div>
+      <div class="sliders" id="slidersLight"></div>
+
+      <div class="section-title">/MATERIAL</div>
+      <div class="toolbar">
+        <button class="btn" id="matRobot">Robot Clean</button>
+        <button class="btn" id="matGlass">Glass</button>
+        <button class="btn" id="matChrome">Chrome</button>
+      </div>
+      <div class="row"><span>Color</span><input type="color" id="matColor" value="#111111"></div>
+      <div class="sliders" id="slidersMat"></div>
+    </div>
+  </aside>
+
+  <!-- MID -->
+  <main class="mid">
+    <div class="top-right"><span id="statusText">WebGL: …</span></div>
+    <canvas id="c"></canvas>
+    <canvas id="drawOverlay"></canvas>
+  </main>
+
+  <!-- RIGHT -->
+  <aside class="right">
+    <div class="brand" style="margin-bottom:10px;">
+      <span><b>TOOLS</b></span>
+      <span class="pill" id="toolModePill">mode: select</span>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="tabDraw">Draw</button>
+      <button class="tab" data-tab="tabShape">Shape</button>
+      <button class="tab" data-tab="tabPresets">Presets</button>
+    </div>
+
+    <div class="panel" style="margin-top:10px;">
+      <!-- DRAW -->
+      <div class="tabpane active" id="tabDraw">
+        <div class="section-title">/DRAW → 3D</div>
+        <div class="hint">
+          Draw Mode dibuja puntos. Edit Mode te deja mover puntos como vector editor.
+        </div>
+
+        <div class="toolbar">
+          <button class="btn primary" id="btnDrawMode">Draw Mode</button>
+          <button class="btn" id="btnEditMode">Edit Mode</button>
+          <button class="btn" id="btnClearStroke">Clear</button>
+          <button class="btn" id="btnCreate3D">Create 3D</button>
+        </div>
+
+        <div class="section-title">/SMOOTH</div>
+        <div class="row">
+          <span>Enable Smooth</span>
+          <span>
+            <label style="display:flex; align-items:center; gap:8px;">
+              <input type="checkbox" id="smoothOn" checked />
+              <span class="pill">CatmullRom</span>
+            </label>
+          </span>
+        </div>
+        <div class="sliders" id="slidersSmooth"></div>
+
+        <div class="section-title">/EXTRUDE</div>
+        <div class="sliders" id="slidersExtrude"></div>
+
+        <div class="warn">
+          Extrude es “vector → 3D”. Para escultura tipo Blender (remesh/booleans fuertes) ya es otra arquitectura.
+        </div>
+      </div>
+
+      <!-- SHAPE -->
+      <div class="tabpane" id="tabShape">
+        <div class="section-title">/PRIMITIVES</div>
+        <div class="toolbar">
+          <button class="btn" id="btnAddBox">Box</button>
+          <button class="btn" id="btnAddTorus">Torus</button>
+          <button class="btn" id="btnAddCapsule">Capsule</button>
+        </div>
+
+        <div class="section-title">/SHADOW CATCHER</div>
+        <div class="toolbar">
+          <button class="btn" id="btnToggleShadow">Toggle</button>
+          <button class="btn" id="btnFloorUp">Floor +</button>
+          <button class="btn" id="btnFloorDown">Floor -</button>
+        </div>
+      </div>
+
+      <!-- PRESETS -->
+      <div class="tabpane" id="tabPresets">
+        <div class="section-title">/PRESETS</div>
+        <div class="hint">
+          Guarda escena + materiales + render + draw meshes como JSON en el navegador. Incluye thumbnail.
+        </div>
+        <div class="toolbar">
+          <button class="btn primary" id="btnSavePreset">Save Preset</button>
+          <button class="btn" id="btnExportPreset">Export JSON</button>
+          <label class="btn">
+            Import JSON
+            <input class="file" id="fileImportPreset" type="file" accept="application/json,.json">
+          </label>
+          <button class="btn" id="btnClearPresets">Clear All</button>
+        </div>
+
+        <div class="presetlist" id="presetList"></div>
+      </div>
+    </div>
+  </aside>
+</div>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

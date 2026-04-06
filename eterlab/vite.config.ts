@@ -1,0 +1,30 @@
+import { defineConfig } from 'vite'
+import path from 'path'
+
+// Multi-page build: un solo proyecto Vite, múltiples apps en /apps.
+// Mantiene los HTML legacy (por ahora) y permite migración incremental a TS modules.
+const R = (p: string) => path.resolve(__dirname, p);
+
+export default defineConfig({
+  root: R('.'),
+  publicDir: R('public'),
+  build: {
+    outDir: R('dist'),
+    emptyOutDir: true,
+    rollupOptions: {
+      input: {
+        home: R('index.html'),
+        web3d: R('apps/eter-web3d-editor/index.html'),
+        liquid: R('apps/eter-liquid-generator/index.html'),
+        draw: R('apps/eter-draw-lab/index.html'),
+        tdNodes: R('apps/eter-td-nodes/index.html'),
+        typografy: R('apps/eter-typografy/index.html'),
+        twoDesign: R('apps/eter-2design/index.html'),
+      },
+    },
+  },
+  server: {
+    port: 3000,
+    open: '/index.html',
+  },
+})

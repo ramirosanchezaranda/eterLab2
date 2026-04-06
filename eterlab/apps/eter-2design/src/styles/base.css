@@ -1,0 +1,554 @@
+/* eter-2design — base styles */
+
+:root {
+  /* Light mode (default) */
+  --bg: #f7f7fa;
+  --fg: #0b0b10;
+  --muted: #4b4b57;
+  --line: #0000001f;
+  --btn: #0b0b10;
+  --btnfg: #f7f7fa;
+  --pad: 20px;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  --chip: #00000008;
+  --chip2: #00000012;
+  --accent: #4a63ff;
+  --shadow: 0 10px 30px #00000014;
+}
+
+body.theme-dark {
+  /* Dark mode */
+  --bg: #0a0a0c;
+  --fg: #e9e9ef;
+  --muted: #a3a3ad;
+  --line: #ffffff14;
+  --btn: #e9e9ef;
+  --btnfg: #0a0a0c;
+  --chip: #ffffff0b;
+  --chip2: #ffffff12;
+  --accent: #7c7cff;
+  --shadow: 0 10px 30px #00000066;
+}
+
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--mono);
+  letter-spacing: 0.2px;
+}
+
+.app {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 440px 1fr;
+  gap: 0;
+}
+
+.left {
+  border-right: 1px solid var(--line);
+  padding: var(--pad);
+  overflow: auto;
+}
+
+.brand {
+  font-size: 13px;
+  opacity: .95;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brandRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.iconBtn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--fg);
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.iconBtn:hover {
+  background: var(--chip2);
+}
+
+.brand b {
+  font-weight: 900;
+  letter-spacing: 1.2px;
+}
+
+.pill {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 4px 8px;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.section-title {
+  font-size: 12px;
+  opacity: .95;
+  margin: 16px 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.effects {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 0 6px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.fxRow {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--chip);
+}
+
+.fxRow.is-open {
+  background: var(--chip2);
+}
+
+label.fx {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  padding: 8px 8px;
+  border-radius: 10px;
+  user-select: none;
+  background: transparent;
+  border: 1px solid transparent;
+}
+
+label.fx:hover {
+  background: var(--chip);
+  border-color: var(--line);
+}
+
+label.fx::after {
+  content: "▾";
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 6px;
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+
+.fxRow.is-open label.fx::after {
+  transform: rotate(180deg);
+}
+
+.fxPanel {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  padding: 0 8px;
+  transition: max-height 0.25s ease, opacity 0.2s ease;
+}
+
+.fxRow.is-open .fxPanel {
+  opacity: 1;
+  padding-bottom: 8px;
+}
+
+.fxPanel .slider {
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.fxLeft {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fxName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fxTag {
+  font-size: 10px;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  background: var(--chip);
+  padding: 3px 6px;
+  border-radius: 999px;
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.btn,
+input,
+select {
+  border-radius: 12px;
+}
+
+.btn:focus-visible,
+input[type="range"]:focus-visible,
+input[type="checkbox"]:focus-visible,
+input[type="number"]:focus-visible {
+  box-shadow: 0 0 0 3px rgba(74, 99, 255, 0.25);
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 14px 0 10px;
+  line-height: 1.35;
+}
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 14px 0 10px;
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--fg);
+  padding: 10px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.btn.primary {
+  background: var(--btn);
+  color: var(--btnfg);
+  border-color: transparent;
+  font-weight: 900;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+/*
+  IMPORTANT: using display:none on <input type=file> breaks the click-to-open
+  flow on some Android/WebView builds.
+  Keep it accessible but visually hidden.
+*/
+.file {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.sliders {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.group {
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 14px;
+  padding: 10px;
+}
+
+.groupTitle {
+  font-size: 11px;
+  color: var(--muted);
+  margin: 0 0 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.slider {
+  display: grid;
+  grid-template-columns: 1fr 150px;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 8px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+}
+
+.slider:hover {
+  background: var(--chip);
+  border-color: var(--line);
+}
+
+.slider .meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.slider .meta .k {
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.slider .meta .k .keyText {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.slider .meta .v {
+  font-size: 11px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.slider .meta .v code {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--fg);
+}
+
+.sliderControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+input[type="range"] {
+  width: 100%;
+}
+
+input[type="number"] {
+  width: 70px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 11px;
+  outline: none;
+}
+
+.miniBtn {
+  width: 34px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--fg);
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 12px;
+}
+
+.miniBtn:hover {
+  background: var(--chip2);
+}
+
+.footer {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.right {
+  position: relative;
+  background: #000;
+  overflow: hidden;
+}
+
+.canvas-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+
+canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+  background: #000;
+}
+
+.top-right {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(10, 10, 12, .65);
+  backdrop-filter: blur(10px);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+details {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 10px;
+}
+
+summary {
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--fg);
+}
+
+.help {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.kbd {
+  font-family: var(--mono);
+  font-weight: 900;
+  padding: 2px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--chip);
+  color: var(--fg);
+}
+
+.presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 12px 0 14px;
+}
+
+.presets .btn {
+  padding: 8px 10px;
+}
+
+/* --- settings accordion row --- */
+.settingsRow {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--chip);
+  margin-bottom: 10px;
+}
+.settingsRow.is-open { background: var(--chip2); }
+.settingsToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  user-select: none;
+  background: transparent;
+  border: none;
+  color: var(--fg);
+  font-family: var(--mono);
+  width: 100%;
+}
+.settingsToggle:hover { background: var(--chip); }
+.settingsToggle::after {
+  content: "▾";
+  font-size: 11px;
+  color: var(--muted);
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+.settingsRow.is-open .settingsToggle::after { transform: rotate(180deg); }
+.settingsBody {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  padding: 0 10px;
+  transition: max-height 0.3s ease, opacity 0.2s ease;
+}
+.settingsRow.is-open .settingsBody {
+  opacity: 1;
+  padding: 0 10px 10px;
+}
+.settingsBody .btnRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.settingsBody .infoText {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.35;
+  opacity: .8;
+}

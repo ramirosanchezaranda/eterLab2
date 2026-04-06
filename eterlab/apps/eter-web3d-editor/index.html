@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>ETER • Web 3D Lab (Spline-like)</title>
+	<link rel="stylesheet" href="./src/styles/base.css">
+	<style>
+		/* Layers tipo Figma */
+		.layers-container {
+			max-height: 250px;
+			overflow-y: auto;
+			border: 1px solid var(--line);
+			border-radius: 10px;
+			background: #fff;
+		}
+		.layer-item {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			padding: 6px 8px;
+			cursor: pointer;
+			border-bottom: 1px solid #f0f0f0;
+			font-size: 12px;
+		}
+		.layer-item:last-child { border-bottom: none; }
+		.layer-item:hover { background: #f8f8f8; }
+		.layer-item.selected { background: #e8e8ff; }
+		.layer-item.child { padding-left: 24px; }
+		.layer-expand {
+			width: 16px;
+			height: 16px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 10px;
+			cursor: pointer;
+			opacity: 0.6;
+		}
+		.layer-expand:hover { opacity: 1; }
+		.layer-icon { font-size: 14px; }
+		.layer-name {
+			flex: 1;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		.layer-actions {
+			display: flex;
+			gap: 4px;
+		}
+		.layer-actions button {
+			width: 24px;
+			height: 24px;
+			border: none;
+			background: none;
+			cursor: pointer;
+			opacity: 0.5;
+			font-size: 12px;
+			border-radius: 4px;
+		}
+		.layer-actions button:hover { opacity: 1; background: #eee; }
+		.layer-actions button.active { opacity: 1; background: #ddd; }
+		
+		/* Collapsible sections */
+		.section-header {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			cursor: pointer;
+			padding: 4px 0;
+		}
+		.section-header:hover { opacity: 0.8; }
+		.section-content { margin-bottom: 8px; }
+		.section-content.collapsed { display: none; }
+	</style>
+</head>
+<body>
+	<div class="app">
+		<aside class="left">
+			<div class="brand">
+				<span>[*] <b>ETER.WEB-3D</b></span>
+				<span class="pill">Spline-like</span>
+			</div>
+
+			<!-- PRIMITIVAS -->
+			<div class="panel">
+				<div class="section-header" data-section="primitives">
+					<div class="section-title">/PRIMITIVES</div>
+					<span class="layer-expand">▼</span>
+				</div>
+				<div class="section-content" id="sectionPrimitives">
+					<div class="toolbar">
+						<button class="btn primary" id="btnAddSphere">Sphere</button>
+						<button class="btn" id="btnAddPlane">Plane</button>
+						<button class="btn" id="btnAddCube">Cube</button>
+						<button class="btn" id="btnAddTorus">Torus</button>
+					</div>
+					<div class="toolbar">
+						<button class="btn" id="btnAddCylinder">Cylinder</button>
+						<button class="btn" id="btnAddCone">Cone</button>
+						<button class="btn" id="btnAddKnot">Knot</button>
+					</div>
+					<div class="hint">Líquidos & Especiales</div>
+					<div class="toolbar">
+						<button class="btn" id="btnAddWaterDrop">💧 Water</button>
+						<button class="btn" id="btnAddMercury">🪩 Mercury</button>
+						<button class="btn" id="btnAddMetaballs">🫧 Blobs</button>
+						<button class="btn" id="btnAddGlassOrb">✨ Glass</button>
+						<button class="btn" id="btnTogglePlacement">🖱️ Placement</button>
+						<select id="placementModeSelect" style="margin-left:8px;">
+							<option value="drops">💧 Drops</option>
+							<option value="glass">✨ Glass</option>
+							<option value="molecules">🫧 Molecules</option>
+						</select>
+					</div>
+					<div class="hint">🌊 Gradient Liquid</div>
+					<div class="toolbar">
+						<button class="btn primary" id="btnAddLiquidSunset">🌅 Sunset</button>
+						<button class="btn" id="btnAddLiquidOcean">🌊 Ocean</button>
+						<button class="btn" id="btnAddLiquidNeon">💜 Neon</button>
+						<button class="btn" id="btnAddLiquidAurora">🌈 Aurora</button>
+					</div>
+					<div class="toolbar">
+						<button class="btn" id="btnAddCrystal">💎 Crystal</button>
+						<button class="btn" id="btnAddHologram">🔮 Holo</button>
+						<button class="btn" id="btnAddNeonRing">💡 Neon</button>
+						<button class="btn" id="btnAddPlasma">⚡ Plasma</button>
+					</div>
+				</div>
+			</div>
+
+			<!-- IMPORT/EXPORT -->
+			<div class="panel" style="margin-top:10px;">
+				<div class="section-header" data-section="import">
+					<div class="section-title">/IMPORT & EXPORT</div>
+					<span class="layer-expand">▼</span>
+				</div>
+				<div class="section-content" id="sectionImport">
+					<div class="toolbar">
+						<label class="btn">
+							📁 Import GLB
+							<input class="file" id="fileGlb" type="file" accept=".glb,.gltf">
+						</label>
+						<label class="btn">
+							🖼️ Image → 3D
+							<input class="file" id="fileImage" type="file" accept="image/*">
+						</label>
+					</div>
+					<div class="hint">Image con Normal Map (relieve 3D)</div>
+					<div class="toolbar">
+						<label class="btn primary">
+							🏔️ Image + Normal Map
+							<input class="file" id="fileImageNormal" type="file" accept="image/*">
+						</label>
+					</div>
+					<div class="sliders" id="slidersNormalMap">
+						<div class="slider">
+							<div class="meta">
+								<div class="k">Normal Strength</div>
+								<div class="v" id="normalStrengthVal">1.0</div>
+							</div>
+							<input type="range" id="normalStrength" min="0" max="5" step="0.1" value="1">
+						</div>
+						<div class="slider">
+							<div class="meta">
+								<div class="k">Displacement</div>
+								<div class="v" id="dispScaleVal">0.3</div>
+							</div>
+							<input type="range" id="dispScale" min="0" max="1" step="0.05" value="0.3">
+						</div>
+					</div>
+					<div class="toolbar">
+						<button class="btn" id="btnExportPNG">📷 PNG</button>
+						<button class="btn" id="btnExportGLB">📦 GLB</button>
+						<button class="btn" id="btnRecord">🔴 Rec</button>
+						<button class="btn" id="btnStop" disabled>⏹ Stop</button>
+					</div>
+				</div>
+			</div>
+
+			<!-- LAYERS -->
+			<div class="panel" style="margin-top:10px;">
+				<div class="section-header" data-section="layers">
+					<div class="section-title">/LAYERS <span id="layerCount" class="pill">(0)</span></div>
+					<span class="layer-expand">▼</span>
+				</div>
+				<div class="section-content" id="sectionLayers">
+					<div class="toolbar">
+						<button class="btn small" id="btnFrame">🎯 Frame</button>
+						<button class="btn small" id="btnDelete" style="background:#fdd;">🗑️ Delete</button>
+						<button class="btn small" id="btnPlayPause">⏸ Pause</button>
+					</div>
+					<div class="hint">Click para seleccionar. W/E/R para mover/rotar/escalar.</div>
+					<div class="layers-container" id="layers">
+						<div class="hint" style="padding:12px;">No objects</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- TRANSFORM -->
+			<div class="panel" style="margin-top:10px;">
+				<div class="section-header" data-section="transform">
+					<div class="section-title">/TRANSFORM</div>
+					<span class="layer-expand">▼</span>
+				</div>
+				<div class="section-content" id="sectionTransform">
+					<div class="row"><span>Selected</span><span class="pill" id="selName">—</span></div>
+					<div class="toolbar">
+						<button class="btn" id="btnToolMove">↔ Move (W)</button>
+						<button class="btn" id="btnToolRotate">↻ Rotate (E)</button>
+						<button class="btn" id="btnToolScale">⤢ Scale (R)</button>
+					</div>
+					<div class="hint">Alt+Click para arrastrar objetos directamente</div>
+				</div>
+			</div>
+
+			<!-- MATERIALS -->
+			<div class="panel" style="margin-top:10px;">
+				<div class="section-header" data-section="materials">
+					<div class="section-title">/MATERIALS</div>
+					<span class="layer-expand">▼</span>
+				</div>
+				<div class="section-content" id="sectionMaterials">
+					<div class="hint">Clásicos</div>
+					<div class="toolbar">
+						<button class="btn" id="matChrome">Chrome</button>
+						<button class="btn" id="matGlass">Glass</button>
+						<button class="btn" id="matIridescent">Iridescent</button>
+					</div>				<div class="hint">🌊 Liquid Glass (Premium)</div>
+				<div class="toolbar">
+					<button class="btn primary" id="matLiquidSubtle">✨ Subtle</button>
+					<button class="btn primary" id="matLiquidEditorial">💎 Editorial</button>
+					<button class="btn primary" id="matLiquidAgro">🔥 Aggressive</button>
+				</div>					<div class="hint">Líquidos</div>
+					<div class="toolbar">
+						<button class="btn" id="matWater">Water</button>
+						<button class="btn" id="matMercury">Mercury</button>
+						<button class="btn" id="matHoney">Honey</button>
+						<button class="btn" id="matOil">Oil</button>
+					</div>
+					<div class="hint">Especiales</div>
+					<div class="toolbar">
+						<button class="btn" id="matHolographic">Holographic</button>
+						<button class="btn" id="matPlasma">Plasma</button>
+						<button class="btn" id="matCrystal">Crystal</button>
+						<button class="btn" id="matNeonGlow">Neon</button>
+					</div>
+					<div class="hint">Metálicos</div>
+					<div class="toolbar">
+						<button class="btn" id="matGold">Gold</button>
+						<button class="btn" id="matCopper">Copper</button>
+						<button class="btn" id="matObsidian">Obsidian</button>
+						<button class="btn" id="matPearl">Pearl</button>
+					</div>
+					<div class="grid2" style="margin-top:10px;">
+						<div class="row" style="margin:0;">
+							<span>Color</span>
+							<input type="color" id="matColor" value="#ffffff">
+						</div>
+						<div class="row" style="margin:0;">
+							<span>Emissive</span>
+							<input type="color" id="emColor" value="#000000">
+						</div>
+					</div>
+					<div class="sliders" id="slidersMaterial"></div>
+				</div>
+			</div>
+
+			<!-- LIQUID RIBBON -->
+			<div class="panel" style="margin-top:10px;">
+				<div class="section-header" data-section="liquid">
+					<div class="section-title">/LIQUID RIBBON</div>
+					<span class="layer-expand">▼</span>
+				</div>
+				<div class="section-content" id="sectionLiquid">
+					<div class="hint">🎨 Mantén click y dibuja cintas líquidas 3D</div>
+					<div class="toolbar">
+						<button class="btn primary" id="btnRibbonToggle">🌊 Ribbon: OFF</button>
+						<button class="btn small" id="btnRibbonClear">Clear</button>
+					</div>
+					
+					<!-- MATERIAL SELECTOR -->
+					<div class="hint" style="margin-top:8px;">Material:</div>
+					<div class="toolbar" style="flex-wrap:wrap; gap:4px;">
+						<button class="btn small active" id="matGlass" data-mat="glass">🔮 Glass</button>
+						<button class="btn small" id="matWater" data-mat="water">💧 Water</button>
+						<button class="btn small" id="matMetal" data-mat="metal">⚙️ Metal</button>
+						<button class="btn small" id="matChrome" data-mat="chrome">🪞 Chrome</button>
+						<button class="btn small" id="matBubble" data-mat="bubble">🫧 Bubble</button>
+						<button class="btn small" id="matCandy" data-mat="candy">🍬 Candy</button>
+						<button class="btn small" id="matLava" data-mat="lava">🌋 Lava</button>
+						<button class="btn small" id="matNeon" data-mat="neon">💡 Neon</button>
+					</div>
+					
+					<!-- AUTO-LOOP OPTION -->
+					<div class="toolbar" style="margin-top:8px;">
+						<button class="btn small active" id="btnAutoLoop">🔗 Auto-Loop: ON</button>
+					</div>
+					
+					<!-- NORMAL MAP SELECTOR -->
+					<div class="hint" style="margin-top:8px;">Normal Map:</div>
+					<div class="toolbar" style="flex-wrap:wrap; gap:4px;">
+						<button class="btn small active" id="nmRipple" data-nm="ripple">🌊 Ripple</button>
+						<button class="btn small" id="nmNoise" data-nm="noise">🔀 Noise</button>
+						<button class="btn small" id="nmScratches" data-nm="scratches">📐 Scratches</button>
+						<button class="btn small" id="nmBumps" data-nm="bumps">⚪ Bumps</button>
+					</div>
+					
+					<div class="toolbar" style="margin-top:8px;">
+						<button class="btn small" id="btnRibbonExport">💾 Save</button>
+						<button class="btn small" id="btnRibbonImport">📂 Load</button>
+					</div>
+					<div class="sliders">
+						<div class="slider">
+							<div class="meta">
+								<div class="k">Tube Radius</div>
+								<div class="v" id="ribbonRadiusVal">0.15</div>
+							</div>
+							<input type="range" id="ribbonRadius" min="0.02" max="0.5" step="0.01" value="0.15">
+						</div>
+						<div class="slider">
+							<div class="meta">
+								<div class="k">Tension</div>
+								<div class="v" id="ribbonTensionVal">0.5</div>
+							</div>
+							<input type="range" id="ribbonTension" min="0" max="1" step="0.05" value="0.5">
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- SCENE -->
+			<div class="panel" style="margin-top:10px;">
+				<div class="section-header" data-section="scene">
+					<div class="section-title">/SCENE & LIGHTING</div>
+					<span class="layer-expand">▼</span>
+				</div>
+				<div class="section-content" id="sectionScene">
+					<div class="hint">Presets de iluminación</div>
+					<div class="toolbar">
+						<button class="btn" id="sceneStudio">Studio</button>
+						<button class="btn" id="sceneSunset">Sunset</button>
+						<button class="btn" id="sceneNight">Night</button>
+						<button class="btn" id="sceneNeon">Neon</button>
+					</div>
+					<div class="grid2">
+						<div class="row" style="margin:0;">
+							<span>BG</span>
+							<input type="color" id="bgColor" value="#1a1a2e">
+						</div>
+						<div class="row" style="margin:0;">
+							<span>Accent</span>
+							<input type="color" id="accentColor" value="#111111">
+						</div>
+					</div>
+					<div class="sliders" id="slidersBG"></div>
+				</div>
+			</div>
+
+			<!-- DEFORM -->
+			<div class="panel" style="margin-top:10px;">
+				<div class="section-header" data-section="deform">
+					<div class="section-title">/DEFORM</div>
+					<span class="layer-expand">▼</span>
+				</div>
+				<div class="section-content" id="sectionDeform">
+					<div class="sliders" id="slidersDeform"></div>
+				</div>
+			</div>
+
+			<!-- POST -->
+			<div class="panel" style="margin-top:10px;">
+				<div class="section-header" data-section="post">
+					<div class="section-title">/POST PROCESSING</div>
+					<span class="layer-expand">▼</span>
+				</div>
+				<div class="section-content" id="sectionPost">
+					<div class="sliders" id="slidersPost"></div>
+					<div class="sliders" id="slidersRender"></div>
+				</div>
+			</div>
+
+		</aside>
+		<main class="right">
+			<div class="top-right">
+				<span class="status-dot"></span>
+				<span id="statusText">WebGL OK</span>
+			</div>
+			<canvas id="c" data-engine="three.js r182"></canvas>
+		</main>
+	</div>
+	<script type="module" src="./src/main.ts"></script>
+	<script>
+		// Collapsible sections
+		document.querySelectorAll('.section-header').forEach(header => {
+			header.addEventListener('click', () => {
+				const section = header.dataset.section;
+				const content = header.nextElementSibling;
+				const arrow = header.querySelector('.layer-expand');
+				if (content.classList.contains('collapsed')) {
+					content.classList.remove('collapsed');
+					arrow.textContent = '▼';
+				} else {
+					content.classList.add('collapsed');
+					arrow.textContent = '▶';
+				}
+			});
+		});
+	</script>
+</body>
+</html>

@@ -1,0 +1,311 @@
+<!doctype html>
+<!-- eter-2design — Vite modular build -->
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>eter-2design — minimal FX + 10 advanced</title>
+  <!-- CSS injected by Vite from src/styles/base.css via main.new.ts import -->
+</head>
+
+<body>
+  <div class="app">
+    <aside class="left">
+      <div class="brand">
+        <div>[*] <b>ETER-2DESIGN</b></div>
+        <div class="brandRight">
+          <button class="iconBtn" id="themeToggle" type="button" title="Cambiar tema (claro/oscuro)"
+            aria-label="Cambiar tema">☀</button>
+          <span class="pill" id="fps">— fps</span>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn primary" id="btnStart">Get started ↵</button>
+        <button class="btn" id="btnUpload" type="button" title="Subí una imagen (PNG/JPG).">Upload</button>
+        <input class="file" id="file" type="file" accept="image/*">
+        <button class="btn" id="btnPlay" title="Pausa/Play (Space).">⏸ Pause</button>
+        <button class="btn" id="btnReset" title="Reset completo (R).">Reset</button>
+        <button class="btn" id="btnExport" title="Exporta el canvas actual a PNG.">Export PNG</button>
+        <button class="btn" id="btnRecord" title="Graba el canvas como video WebM.">Export Video</button>
+      </div>
+
+      <div class="settingsRow" id="settingsRow">
+        <button class="settingsToggle" id="settingsToggleBtn" type="button">
+          <span>⚙ SETTINGS &amp; VIEW</span>
+        </button>
+        <div class="settingsBody" id="settingsBody">
+          <div class="btnRow">
+            <span class="pill">VIEW</span>
+            <button id="btnViewRaw" class="btn" title="RAW: muestra la imagen original (sin color pipeline).">RAW</button>
+            <button id="btnViewEditorial" class="btn" title="Editorial: linear→filmic→sRGB + dither/grain base.">EDITORIAL</button>
+          </div>
+          <div class="btnRow">
+            <span class="pill" id="deviceBadge" title="Device/GPU tier + backend"></span>
+            <label class="pill" style="display:flex;gap:6px;align-items:center;cursor:pointer" title="Ajusta calidad automáticamente según dispositivo.">
+              <input id="chkAutoQuality" type="checkbox" style="accent-color:#7c78ff">AUTO-QUALITY
+            </label>
+            <button id="btnPinsClear" class="btn" title="Clear all pins (Ctrl+Click creates pins).">CLEAR PINS</button>
+          </div>
+          <div class="infoText">
+            <span class="pill">Ctrl+Click</span> create pin · drag to move · <span class="pill">Shift+Click</span> delete pin · Pins affect all advanced effects
+          </div>
+          <div class="infoText" style="margin-top:6px">
+            Upload an image → Select effects → Adjust sliders → Export<br>
+            <span class="pill">Space</span> pause/play · <span class="pill">R</span> reset
+          </div>
+        </div>
+      </div>
+
+      <div class="presets">
+        <button class="btn" id="presetSubtle" title="Preset Subtle (clean premium).">Subtle</button>
+        <button class="btn primary" id="presetEditorial"
+          title="Preset Editorial (print / swiss-tech).">Editorial</button>
+        <button class="btn" id="presetAnalog" title="Preset Analog Solar (solarized / film).">Analog</button>
+        <button class="btn" id="presetLiquid" title="Preset Liquid (glass / ether).">Liquid</button>
+        <button class="btn" id="presetVanguard" title="Preset Vanguard (aggressive TD).">Vanguard</button>
+      </div>
+
+      <div class="section-title">
+        <div>/EFFECTS (base)</div>
+        <span class="pill">single-pass + optional feedback</span>
+      </div>
+      <div class="effects" id="effectsBase">
+        <label class="fx" title="Stochastic ink-like threshold.">
+          <div class="fxLeft"><input type="checkbox" data-fx="stippling">
+            <div class="fxName">STIPPLING</div>
+          </div>
+          <div class="fxTag">INK</div>
+        </label>
+        <label class="fx" title="Halftone-ish dots based on luminance.">
+          <div class="fxLeft"><input type="checkbox" data-fx="dots">
+            <div class="fxName">DOTS</div>
+          </div>
+          <div class="fxTag">PRINT</div>
+        </label>
+        <label class="fx" title="Minimal grid/stripes overlay.">
+          <div class="fxLeft"><input type="checkbox" data-fx="patterns">
+            <div class="fxName">PATTERNS</div>
+          </div>
+          <div class="fxTag">GRID</div>
+        </label>
+        <label class="fx" title="Sobel edge overlay.">
+          <div class="fxLeft"><input type="checkbox" data-fx="edge">
+            <div class="fxName">EDGE</div>
+          </div>
+          <div class="fxTag">LINE</div>
+        </label>
+        <label class="fx" title="Noise UV warp.">
+          <div class="fxLeft"><input type="checkbox" data-fx="distort">
+            <div class="fxName">DISTORT</div>
+          </div>
+          <div class="fxTag">WARP</div>
+        </label>
+        <label class="fx" title="Directional band displacement.">
+          <div class="fxLeft"><input type="checkbox" data-fx="displace">
+            <div class="fxName">DISPLACE</div>
+          </div>
+          <div class="fxTag">BAND</div>
+        </label>
+        <label class="fx" title="Cheap ordered-ish dithering.">
+          <div class="fxLeft"><input type="checkbox" data-fx="dither">
+            <div class="fxName">DITHERING</div>
+          </div>
+          <div class="fxTag">B/W</div>
+        </label>
+        <label class="fx" title="Remap grayscale into palettes.">
+          <div class="fxLeft"><input type="checkbox" data-fx="recolor">
+            <div class="fxName">RECOLOR</div>
+          </div>
+          <div class="fxTag">GRADE</div>
+        </label>
+        <label class="fx" title="Scanlines + vignette + subtle RGB split.">
+          <div class="fxLeft"><input type="checkbox" data-fx="crt">
+            <div class="fxName">CRT</div>
+          </div>
+          <div class="fxTag">RETRO</div>
+        </label>
+        <label class="fx" title="Pixelate + blocks (lightweight).">
+          <div class="fxLeft"><input type="checkbox" data-fx="ascii">
+            <div class="fxName">ASCII</div>
+          </div>
+          <div class="fxTag">PIX</div>
+        </label>
+      </div>
+
+      <div class="section-title">
+        <div>/ADVANCED (10 nuevos)</div>
+        <span class="pill">eterLab catalog</span>
+      </div>
+      <div class="effects" id="effectsAdv">
+        <label class="fx" title="Ping-pong feedback trails / echo (requires FBO).">
+          <div class="fxLeft"><input type="checkbox" data-fx="feedback">
+            <div class="fxName">FEEDBACK TRAILS</div>
+          </div>
+          <div class="fxTag">ECHO</div>
+        </label>
+        <label class="fx" title="Vector field distortion (curl noise).">
+          <div class="fxLeft"><input type="checkbox" data-fx="curl">
+            <div class="fxName">CURL FIELD</div>
+          </div>
+          <div class="fxTag">FLOW</div>
+        </label>
+        <label class="fx" title="Fake advection (fluid-like) using field + feedback.">
+          <div class="fxLeft"><input type="checkbox" data-fx="advect">
+            <div class="fxName">FAKE ADVECTION</div>
+          </div>
+          <div class="fxTag">FLUID</div>
+        </label>
+        <label class="fx" title="Editorial halftone + temporal dither.">
+          <div class="fxLeft"><input type="checkbox" data-fx="halftone">
+            <div class="fxName">HALFTONE TEMP</div>
+          </div>
+          <div class="fxTag">PRINT</div>
+        </label>
+        <label class="fx" title="Film grain + vignette + gate weave micro.">
+          <div class="fxLeft"><input type="checkbox" data-fx="film">
+            <div class="fxName">FILM PACK</div>
+          </div>
+          <div class="fxTag">FILM</div>
+        </label>
+        <label class="fx" title="Analog solarized pack (negative + grain + exposure smear).">
+          <div class="fxLeft"><input type="checkbox" data-fx="analog">
+            <div class="fxName">ANALOG SOLAR</div>
+          </div>
+          <div class="fxTag">SOLAR</div>
+        </label>
+        <label class="fx" title="Chromatic aberration micro + lens softness.">
+          <div class="fxLeft"><input type="checkbox" data-fx="ca">
+            <div class="fxName">CA + SOFT</div>
+          </div>
+          <div class="fxTag">LENS</div>
+        </label>
+        <label class="fx" title="Glow/Bloom (threshold + cheap blur).">
+          <div class="fxLeft"><input type="checkbox" data-fx="bloom">
+            <div class="fxName">BLOOM</div>
+          </div>
+          <div class="fxTag">GLOW</div>
+        </label>
+        <label class="fx" title="SDF raymarch minimal (portal/ethereal).">
+          <div class="fxLeft"><input type="checkbox" data-fx="portal">
+            <div class="fxName">SDF PORTAL</div>
+          </div>
+          <div class="fxTag">SDF</div>
+        </label>
+        <label class="fx" title="Refraction fake (liquid glass) + blur.">
+          <div class="fxLeft"><input type="checkbox" data-fx="refract">
+            <div class="fxName">REFRACTION</div>
+          </div>
+          <div class="fxTag">GLASS</div>
+        </label>
+        <label class="fx" title="Elegant temporal glitch (keeps readability).">
+          <div class="fxLeft"><input type="checkbox" data-fx="glitch">
+            <div class="fxName">GLITCH TEMP</div>
+          </div>
+          <div class="fxTag">TIME</div>
+        </label>
+
+        <label class="fx" title="Stylized depth/atmosphere (screen-space fog + depth grading fake).">
+          <div class="fxLeft"><input type="checkbox" data-fx="fog">
+            <div class="fxName">ATMOS FOG</div>
+          </div>
+          <div class="fxTag">DEPTH</div>
+        </label>
+        <label class="fx" title="Gradient map / LUT-like grading (editorial).">
+          <div class="fxLeft"><input type="checkbox" data-fx="lut">
+            <div class="fxName">GRADIENT MAP</div>
+          </div>
+          <div class="fxTag">LUT</div>
+        </label>
+        <label class="fx" title="Subtle DOF-like lens blur (focus around mouse).">
+          <div class="fxLeft"><input type="checkbox" data-fx="dof">
+            <div class="fxName">DOF SUBTLE</div>
+          </div>
+          <div class="fxTag">FOCUS</div>
+        </label>
+        <label class="fx" title="Temporal accumulation (TAA-lite) with clamp.">
+          <div class="fxLeft"><input type="checkbox" data-fx="taa">
+            <div class="fxName">TAA ACCUM</div>
+          </div>
+          <div class="fxTag">TEMP</div>
+        </label>
+        <label class="fx" title="RGB dispersion for glass/highlights (premium).">
+          <div class="fxLeft"><input type="checkbox" data-fx="disp">
+            <div class="fxName">DISPERSION</div>
+          </div>
+          <div class="fxTag">PRISM</div>
+        </label>
+
+        <label class="fx"
+          title="Wet glass droplets / condensation (refract + blur + highlights). Ctrl+Click pins to add droplets.">
+          <div class="fxLeft"><input type="checkbox" data-fx="glassWet">
+            <div class="fxName">GLASS · DROPLETS</div>
+          </div>
+          <div class="fxTag">WET</div>
+        </label>
+        <label class="fx" title="Frosted glass diffusion (stochastic blur + edge preserve). Pins clear regions.">
+          <div class="fxLeft"><input type="checkbox" data-fx="glassFrost">
+            <div class="fxName">GLASS · FROST</div>
+          </div>
+          <div class="fxTag">FROST</div>
+        </label>
+        <label class="fx" title="Patterned / pressed glass (tile normal + refract). Pins rotate locally.">
+          <div class="fxLeft"><input type="checkbox" data-fx="glassPattern">
+            <div class="fxName">GLASS · PATTERN</div>
+          </div>
+          <div class="fxTag">TILE</div>
+        </label>
+        <label class="fx" title="Thick glass lens (strong refraction + real dispersion). Pins create lenses.">
+          <div class="fxLeft"><input type="checkbox" data-fx="glassLens">
+            <div class="fxName">GLASS · LENS</div>
+          </div>
+          <div class="fxTag">LENS</div>
+        </label>
+        <label class="fx" title="Organic melt / liquid ether (vector-field warp + blur). Pins act as attractors.">
+          <div class="fxLeft"><input type="checkbox" data-fx="glassMelt">
+            <div class="fxName">GLASS · MELT</div>
+          </div>
+          <div class="fxTag">ETHER</div>
+        </label>
+
+      </div>
+
+      <div class="sliders" id="sliders"></div>
+
+
+
+      <details>
+        <summary>HELP</summary>
+        <div class="help">
+          <div>• <span class="kbd">Render Quality</span> sube nitidez (más GPU).</div>
+          <div>• <span class="kbd">Feedback</span> = trails/eco (ping-pong). Combiná con <span class="kbd">Curl</span> y
+            <span class="kbd">Advection</span>.
+          </div>
+          <div>• <span class="kbd">Bloom</span> mejor sutil (0.10–0.30).</div>
+          <div>• <span class="kbd">Film</span> para look premium sin romper legibilidad.</div>
+          <div style="margin-top:8px;">Tip: activá 1–2 FX y ajustá fino. Lo pro casi siempre es “poco pero
+            bien”.</div>
+        </div>
+      </details>
+
+      <div class="footer">
+        <div>[ ] ABOUT</div>
+        <div>[ ] CHANGELOG</div>
+        <div>[✓] ETERLAB MODE</div>
+      </div>
+    </aside>
+
+    <main class="right">
+      <div class="top-right" id="status">WebGL: … | 0×0</div>
+      <div class="canvas-wrap">
+        <canvas id="c" tabindex="0" aria-label="eter canvas"></canvas>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.ts"></script>
+  <!-- Entry: src/main.ts (modular Vite build) -->
+</body>
+
+</html>

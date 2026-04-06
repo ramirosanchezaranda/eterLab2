@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ETER • BG (Touch-lite nodes + WebGL)</title>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="left">
+      <div class="brand">
+        <span>[*] <b>ETER.BG</b></span>
+        <span class="pill">touch-lite nodes • background + 3D + post</span>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">/SCENE <span class="pill">objects</span></div>
+
+        <div class="toolbar">
+          <button class="btn primary" id="btnAddSphere"
+            title="Agrega una esfera PBR al scene (editable) / Add sphere">Add Sphere</button>
+          <button class="btn" id="btnAddTorus" title="Agrega un torus PBR / Add torus">Add Torus</button>
+          <button class="btn" id="btnAddParticles" title="Agrega un campo de partículas / Add particles">Add
+            Particles</button>
+          <button class="btn" id="btnAddSmoke" title="Agrega un fog/smoke fake (points) / Add smoke">Add Smoke</button>
+        </div>
+
+        <div class="toolbar">
+          <button class="btn" id="btnDelete" title="Borra el objeto seleccionado / Delete selected">Delete</button>
+          <button class="btn" id="btnClear" title="Borra todos los objetos / Clear all">Clear All</button>
+          <button class="btn" id="btnFrame" title="Encuadra el objeto seleccionado / Frame selected">Frame</button>
+          <button class="btn" id="btnPause" title="Pausa/Play animaciones (Space) / Pause/Play (Space)">Pause</button>
+        </div>
+
+        <div class="section-title">/SELECTED <span class="pill">W/E/R</span></div>
+        <div class="row"><span>Object</span><span class="pill" id="selName">—</span></div>
+        <div class="row"><span>Tools</span><span class="pill"><span class="kbd">W</span> move · <span
+              class="kbd">E</span> rotate · <span class="kbd">R</span> scale · <span class="kbd">Del</span>
+            delete</span></div>
+
+        <div class="section-title">/LAYERS <span class="pill">solo/lock</span></div>
+        <div class="hint">Click para seleccionar. 👁 visible · 🔒 lock · 🧷 solo</div>
+        <div class="layers" id="layers"></div>
+
+        <div class="section-title">/RENDER <span class="pill">quality</span></div>
+        <div class="sliders" id="slidersRender"></div>
+      </div>
+
+      <div class="panel" style="margin-top:12px;">
+        <div class="section-title">/BACKGROUND <span class="pill">procedural</span></div>
+        <div class="grid2">
+          <div class="row" style="margin:0;"><span>Color A</span><input type="color" id="bgA" value="#050507"
+              title="Color base del background (A)"></div>
+          <div class="row" style="margin:0;"><span>Color B</span><input type="color" id="bgB" value="#10111a"
+              title="Segundo color del background (B)"></div>
+        </div>
+        <div class="sliders" id="slidersBG"></div>
+
+        <div class="section-title">/MATERIAL <span class="pill">objects</span></div>
+        <div class="grid2">
+          <div class="row" style="margin:0;"><span>Color</span><input type="color" id="matColor" value="#ffffff"
+              title="Albedo / base color del material"></div>
+          <div class="row" style="margin:0;"><span>Emissive</span><input type="color" id="emColor" value="#000000"
+              title="Emissive (glow base) del material"></div>
+        </div>
+        <div class="sliders" id="slidersMat"></div>
+
+        <div class="section-title">/POST FX <span class="pill">modes + interaction</span></div>
+        <div class="grid2">
+          <div>
+            <div class="hint" style="margin:0 0 6px;">Mode (global)</div>
+            <select id="globalMode" title="Preset global: Sutil / Editorial / Intenso">
+              <option value="subtle">SUTIL</option>
+              <option value="editorial" selected>EDITORIAL</option>
+              <option value="intense">INTENSO</option>
+            </select>
+          </div>
+          <div>
+            <div class="hint" style="margin:0 0 6px;">Mouse</div>
+            <button class="btn toggle" id="btnMouse"
+              title="Activa interacción con mouse para modular efectos">OFF</button>
+          </div>
+        </div>
+
+        <div class="toolbar" style="margin-top:10px;">
+          <button class="btn" id="btnToggleNodes" title="Muestra/oculta el editor de nodos dentro del canvas">Toggle
+            Node Graph</button>
+          <button class="btn" id="btnSavePreset" title="Guarda preset (scene + graph) en localStorage">Save
+            Preset</button>
+          <button class="btn" id="btnLoadPreset" title="Carga preset desde localStorage">Load Preset</button>
+        </div>
+
+        <div class="section-title">/HELP <span class="pill">short</span></div>
+        <div class="helpbox">
+          <b>Controles</b><br />
+          • Cámara: drag (orbit), wheel (zoom).<br />
+          • Selección: click en objeto / layer.<br />
+          • Transform: <b>W/E/R</b>. Borrar: <b>Del</b>.<br />
+          • Pausa: <b>Space</b>.<br />
+          • Node Graph: se mueve dentro del canvas (drag). Cada nodo tiene preview + parámetros.<br />
+          • Scope: BACKGROUND / OBJECTS / POST (pantalla completa).
+        </div>
+      </div>
+    </aside>
+
+    <main class="right">
+      <div class="top-right">
+        <span class="status-dot"></span>
+        <span id="statusText">WebGL: …</span>
+        <span class="pill" id="statusSub"></span>
+      </div>
+      <canvas id="gl"></canvas>
+
+      <div class="node-overlay" id="nodeOverlay" style="display:block;">
+        <svg class="node-svg" id="nodeSvg"></svg>
+        <!-- nodes injected by JS -->
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./src/main.ts"></script>
+</body>
+
+</html>

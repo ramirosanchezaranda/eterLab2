@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ETER • Liquid Draw — Auto-Loop + Procedural Normals + Flow</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --panel: rgba(10, 12, 16, .72);
+      --panel2: rgba(10, 12, 16, .88);
+      --text: #e9eef7;
+      --muted: #9aa7bd;
+      --line: rgba(255, 255, 255, .12);
+      --accent: #7c5cff;
+      --good: #36d399;
+      --bad: #ff4d4d;
+      --warn: #ffb020;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    #c {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    #ui {
+      position: fixed;
+      left: 14px;
+      top: 14px;
+      width: min(380px, calc(100vw - 28px));
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, .45);
+      backdrop-filter: blur(12px);
+      padding: 12px 12px 10px;
+    }
+
+    #ui h1 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin: 8px 0;
+    }
+
+    .row label {
+      flex: 1;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .row .val {
+      width: 64px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      color: var(--text);
+      opacity: .9;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    select,
+    button {
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    button {
+      cursor: pointer
+    }
+
+    button:hover {
+      border-color: rgba(255, 255, 255, .22)
+    }
+
+    .btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .05);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .chip b {
+      font-weight: 700
+    }
+
+    .tog {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin: 10px 0 2px;
+      padding-top: 8px;
+      border-top: 1px solid var(--line);
+    }
+
+    .tog button {
+      padding: 7px 10px;
+    }
+
+    .tog .state {
+      margin-left: auto;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    #hud {
+      position: fixed;
+      right: 14px;
+      top: 14px;
+      background: var(--panel2);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      width: min(320px, calc(100vw - 28px));
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    #hud .k {
+      color: var(--text)
+    }
+
+    #hud .ok {
+      color: var(--good)
+    }
+
+    #hud .no {
+      color: var(--bad)
+    }
+
+    #hud .wa {
+      color: var(--warn)
+    }
+
+    #help {
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      background: rgba(10, 12, 16, .62);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      max-width: min(560px, calc(100vw - 28px));
+      backdrop-filter: blur(12px);
+    }
+
+    #help b {
+      color: var(--text)
+    }
+
+    #file {
+      display: none
+    }
+
+    .small {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.35
+    }
+  </style>
+
+  <!-- CDN imports (para demo). En Vite: importá desde 'three' normal. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+
+<body>
+  <canvas id="c"></canvas>
+
+  <div id="ui">
+    <h1>
+      <span>Liquid Draw • Auto-Loop</span>
+      <span class="chip"><b>🔗</b> Auto-Loop: <span id="autoLoopLabel">ON</span></span>
+    </h1>
+
+    <div class="row">
+      <label>Material preset</label>
+      <select id="matPreset">
+        <option value="glass">Glass (Iridescent)</option>
+        <option value="water">Water (Flow)</option>
+        <option value="lava">Lava (Slow Flow)</option>
+        <option value="neon">Neon (Pulse)</option>
+        <option value="metal">Metal (Scratches)</option>
+        <option value="candy">Candy (Bumps)</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <label>Procedural normal</label>
+      <select id="normType">
+        <option value="ripple">Ripple (Glass)</option>
+        <option value="noise">Noise (Water/Lava)</option>
+        <option value="scratches">Scratches (Metal)</option>
+        <option value="bumps">Bumps (Candy)</option>
+      </select>
+    </div>
+
+    <div class="row">
+      <label>Brush radius</label>
+      <input id="brushRadius" type="range" min="0.05" max="0.55" step="0.01" value="0.18" />
+      <div class="val" id="brushRadiusVal"></div>
+    </div>
+
+    <div class="row">
+      <label>Spacing (sampling)</label>
+      <input id="spacing" type="range" min="0.03" max="0.35" step="0.01" value="0.12" />
+      <div class="val" id="spacingVal"></div>
+    </div>
+
+    <div class="row">
+      <label>Smoothness</label>
+      <input id="smooth" type="range" min="0" max="1" step="0.01" value="0.55" />
+      <div class="val" id="smoothVal"></div>
+    </div>
+
+    <div class="row">
+      <label>Loop detect (× radius)</label>
+      <input id="loopFactor" type="range" min="1.2" max="6" step="0.1" value="2.4" />
+      <div class="val" id="loopFactorVal"></div>
+    </div>
+
+    <div class="row">
+      <label>Max pins</label>
+      <input id="maxPins" type="range" min="24" max="160" step="1" value="96" />
+      <div class="val" id="maxPinsVal"></div>
+    </div>
+
+    <div class="row">
+      <label>Radial segments</label>
+      <input id="radialSeg" type="range" min="8" max="40" step="1" value="24" />
+      <div class="val" id="radialSegVal"></div>
+    </div>
+
+    <div class="row">
+      <label>Post: chroma</label>
+      <input id="chroma" type="range" min="0" max="2.0" step="0.01" value="0.75" />
+      <div class="val" id="chromaVal"></div>
+    </div>
+
+    <div class="tog">
+      <button id="autoLoopBtn">🔗 Auto-Loop</button>
+      <button id="clearBtn">🧹 Clear</button>
+      <button id="toggleOrbit">🛰 Orbit</button>
+      <span class="state" id="status">ready</span>
+    </div>
+
+    <div class="btns">
+      <button id="saveBtn">💾 Save JSON</button>
+      <button id="loadBtn">📂 Load JSON</button>
+      <button id="demoBtn">✨ Demo stroke</button>
+      <button id="wireBtn">▦ Wire</button>
+      <input id="file" type="file" accept="application/json" />
+    </div>
+
+    <div class="small" style="margin-top:10px">
+      Tip: mantené click y dibujá. Si te acercás al inicio, cierra el loop. Si te cruzás con tu trazo, también cierra.
+    </div>
+  </div>
+
+  <div id="hud">
+    <div><span class="k">Points</span>: <span id="hudPts">0</span></div>
+    <div><span class="k">Closed</span>: <span id="hudClosed" class="no">no</span></div>
+    <div><span class="k">Self-intersect</span>: <span id="hudInter" class="no">no</span></div>
+    <div><span class="k">Mesh</span>: <span id="hudMesh">none</span></div>
+    <div style="margin-top:8px" class="small">
+      Auto-Loop = distancia al inicio (basada en radio) o intersección de segmentos del stroke.
+    </div>
+  </div>
+
+  <div id="help">
+    <b>Controls</b> — Draw: <b>click + hold</b> • End: <b>release</b> • Close: acercate al inicio • Orbit: botón 🛰 •
+    Presets: Glass/Water/Lava/Neon/Metal/Candy
+  </div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    /* -------------------------
+       State (save/load JSON)
+    --------------------------*/
+    const state = {
+      autoLoop: true,
+      brushRadius: 0.18,
+      spacing: 0.12,
+      smooth: 0.55,
+      loopFactor: 2.4,
+      maxPins: 96,
+      radialSeg: 24,
+      chroma: 0.75,
+
+      matPreset: "glass",
+      normType: "ripple",
+      wireframe: false,
+      orbitEnabled: true,
+      autoRotate: true
+    };
+
+    function exportJSON() {
+      return {
+        version: 1,
+        state: { ...state, wireframe: undefined },
+        stroke: {
+          points: rawPoints.map(p => [p.x, p.y, p.z]),
+          closed: closedStroke
+        }
+      };
+    }
+
+    function importJSON(data) {
+      if (!data || !data.state || !data.stroke) throw new Error("JSON inválido");
+      Object.assign(state, data.state);
+      rawPoints.length = 0;
+      for (const a of data.stroke.points) {
+        rawPoints.push(new THREE.Vector3(a[0], a[1], a[2]));
+      }
+      closedStroke = !!data.stroke.closed;
+      selfIntersected = false;
+      applyUIFromState();
+      applyPreset(state.matPreset);
+      setNormalType(state.normType);
+      markDirty();
+    }
+
+    /* -------------------------
+       UI
+    --------------------------*/
+    const $ = (id) => document.getElementById(id);
+
+    const ui = {
+      matPreset: $("matPreset"),
+      normType: $("normType"),
+      brushRadius: $("brushRadius"),
+      spacing: $("spacing"),
+      smooth: $("smooth"),
+      loopFactor: $("loopFactor"),
+      maxPins: $("maxPins"),
+      radialSeg: $("radialSeg"),
+      chroma: $("chroma"),
+
+      autoLoopBtn: $("autoLoopBtn"),
+      autoLoopLabel: $("autoLoopLabel"),
+      clearBtn: $("clearBtn"),
+      toggleOrbit: $("toggleOrbit"),
+      status: $("status"),
+
+      saveBtn: $("saveBtn"),
+      loadBtn: $("loadBtn"),
+      demoBtn: $("demoBtn"),
+      wireBtn: $("wireBtn"),
+      file: $("file"),
+
+      // vals
+      brushRadiusVal: $("brushRadiusVal"),
+      spacingVal: $("spacingVal"),
+      smoothVal: $("smoothVal"),
+      loopFactorVal: $("loopFactorVal"),
+      maxPinsVal: $("maxPinsVal"),
+      radialSegVal: $("radialSegVal"),
+      chromaVal: $("chromaVal"),
+
+      // hud
+      hudPts: $("hudPts"),
+      hudClosed: $("hudClosed"),
+      hudInter: $("hudInter"),
+      hudMesh: $("hudMesh"),
+    };
+
+    function fmt(n) { return (Math.round(n * 100) / 100).toFixed(2); }
+    function applyUIFromState() {
+      ui.matPreset.value = state.matPreset;
+      ui.normType.value = state.normType;
+
+      ui.brushRadius.value = state.brushRadius;
+      ui.spacing.value = state.spacing;
+      ui.smooth.value = state.smooth;
+      ui.loopFactor.value = state.loopFactor;
+      ui.maxPins.value = state.maxPins;
+      ui.radialSeg.value = state.radialSeg;
+      ui.chroma.value = state.chroma;
+
+      ui.brushRadiusVal.textContent = fmt(state.brushRadius);
+      ui.spacingVal.textContent = fmt(state.spacing);
+      ui.smoothVal.textContent = fmt(state.smooth);
+      ui.loopFactorVal.textContent = fmt(state.loopFactor);
+      ui.maxPinsVal.textContent = String(state.maxPins);
+      ui.radialSegVal.textContent = String(state.radialSeg);
+      ui.chromaVal.textContent = fmt(state.chroma);
+
+      ui.autoLoopLabel.textContent = state.autoLoop ? "ON" : "OFF";
+      ui.status.textContent = state.autoLoop ? "auto-loop ready" : "ready";
+    }
+    applyUIFromState();
+
+    function bindRange(el, key) {
+      el.addEventListener("input", () => {
+        state[key] = parseFloat(el.value);
+        applyUIFromState();
+        if (key === "brushRadius" || key === "radialSeg") markDirty();
+      });
+    }
+    bindRange(ui.brushRadius, "brushRadius");
+    bindRange(ui.spacing, "spacing");
+    bindRange(ui.smooth, "smooth");
+    bindRange(ui.loopFactor, "loopFactor");
+    ui.maxPins.addEventListener("input", () => {
+      state.maxPins = parseInt(ui.maxPins.value, 10);
+      applyUIFromState();
+      if (rawPoints.length > state.maxPins) rawPoints.splice(0, rawPoints.length - state.maxPins);
+      markDirty();
+    });
+    ui.radialSeg.addEventListener("input", () => {
+      state.radialSeg = parseInt(ui.radialSeg.value, 10);
+      applyUIFromState();
+      markDirty();
+    });
+    ui.chroma.addEventListener("input", () => {
+      state.chroma = parseFloat(ui.chroma.value);
+      applyUIFromState();
+    });
+
+    ui.matPreset.addEventListener("change", () => {
+      state.matPreset = ui.matPreset.value;
+      applyPreset(state.matPreset);
+    });
+    ui.normType.addEventListener("change", () => {
+      state.normType = ui.normType.value;
+      setNormalType(state.normType);
+    });
+
+    ui.autoLoopBtn.addEventListener("click", () => {
+      state.autoLoop = !state.autoLoop;
+      applyUIFromState();
+    });
+    ui.clearBtn.addEventListener("click", clearAll);
+    ui.toggleOrbit.addEventListener("click", () => {
+      state.orbitEnabled = !state.orbitEnabled;
+      orbit.enabled = state.orbitEnabled && !isDrawing;
+      ui.toggleOrbit.textContent = state.orbitEnabled ? "🛰 Orbit" : "🛰 Orbit (off)";
+    });
+    ui.wireBtn.addEventListener("click", () => {
+      state.wireframe = !state.wireframe;
+      if (drawMesh) drawMesh.material.wireframe = state.wireframe;
+    });
+    ui.demoBtn.addEventListener("click", demoStroke);
+
+    ui.saveBtn.addEventListener("click", () => {
+      const data = exportJSON();
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "liquid-draw-stroke.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 800);
+    });
+    ui.loadBtn.addEventListener("click", () => ui.file.click());
+    ui.file.addEventListener("change", async () => {
+      const f = ui.file.files?.[0];
+      if (!f) return;
+      const txt = await f.text();
+      const data = JSON.parse(txt);
+      try {
+        importJSON(data);
+        ui.status.textContent = "loaded JSON";
+      } catch (err) {
+        ui.status.textContent = "load failed";
+        console.error(err);
+      } finally {
+        ui.file.value = "";
+      }
+    });
+
+    /* -------------------------
+       RendererCore
+    --------------------------*/
+    const canvas = document.getElementById("c");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0d10);
+
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.01, 200);
+    camera.position.set(0, 2.1, 5.2);
+    camera.lookAt(0, 0, 0);
+
+    const orbit = new OrbitControls(camera, canvas);
+    orbit.enableDamping = true;
+    orbit.enabled = state.orbitEnabled;
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    // lights
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(4, 5, 3);
+    scene.add(key);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.28));
+
+    // ground
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.MeshStandardMaterial({ color: 0x0f131a, roughness: 1.0, metalness: 0.0 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -0.9;
+    scene.add(ground);
+
+    /* -------------------------
+       Targets + PassSystem (simple post)
+    --------------------------*/
+    let rt = null;
+    function makeRT(w, h) {
+      const r = new THREE.WebGLRenderTarget(w, h, { depthBuffer: true, stencilBuffer: false });
+      r.texture.colorSpace = THREE.SRGBColorSpace;
+      return r;
+    }
+
+    const postScene = new THREE.Scene();
+    const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+    const postMat = new THREE.ShaderMaterial({
+      uniforms: {
+        tDiffuse: { value: null },
+        uChroma: { value: state.chroma },
+        uVignette: { value: 0.38 },
+        uTime: { value: 0.0 },
+      },
+      vertexShader: `
+    varying vec2 vUv;
+    void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+  `,
+      fragmentShader: `
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D tDiffuse;
+    uniform float uChroma;
+    uniform float uVignette;
+    uniform float uTime;
+
+    float hash(vec2 p){
+      p = fract(p*vec2(123.34, 456.21));
+      p += dot(p, p+45.32);
+      return fract(p.x*p.y);
+    }
+
+    void main(){
+      vec2 uv = vUv;
+      vec2 c = uv - 0.5;
+      float r2 = dot(c,c);
+
+      vec2 off = c * (0.0015 * uChroma) * (0.25 + r2*2.0);
+
+      vec3 col;
+      col.r = texture2D(tDiffuse, uv + off).r;
+      col.g = texture2D(tDiffuse, uv).g;
+      col.b = texture2D(tDiffuse, uv - off).b;
+
+      float vig = smoothstep(0.85, 0.15, r2);
+      col *= mix(1.0 - uVignette, 1.0, vig);
+
+      float g = (hash(uv*vec2(1200.0, 700.0) + uTime) - 0.5) * 0.02;
+      col += g;
+
+      gl_FragColor = vec4(col, 1.0);
+    }
+  `
+    });
+    postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+
+    /* -------------------------
+       Material Factory + Procedural Normal Maps
+    --------------------------*/
+    const normalCanvas = document.createElement("canvas");
+    normalCanvas.width = 256; normalCanvas.height = 256;
+    const nctx = normalCanvas.getContext("2d", { willReadFrequently: true });
+
+    const normalTex = new THREE.CanvasTexture(normalCanvas);
+    normalTex.wrapS = normalTex.wrapT = THREE.RepeatWrapping;
+    normalTex.anisotropy = 8;
+
+    let baseMat = null;
+
+    function makePhysical() {
+      const m = new THREE.MeshPhysicalMaterial({
+        color: 0xffffff,
+        roughness: 0.06,
+        metalness: 0.0,
+        transmission: 1.0,
+        ior: 1.48,
+        thickness: 1.2,
+        transparent: true,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.02,
+        envMapIntensity: 1.25,
+      });
+
+      // Iridescence built-in (Three r160)
+      m.iridescence = 1.0;
+      m.iridescenceIOR = 1.3;
+      m.iridescenceThicknessRange = [120, 820];
+
+      m.normalMap = normalTex;
+      m.normalScale.set(0.55, 0.55);
+
+      return m;
+    }
+
+    function applyPreset(name) {
+      state.matPreset = name;
+      if (!baseMat) baseMat = makePhysical();
+
+      baseMat.wireframe = state.wireframe;
+      baseMat.map = null;
+      baseMat.emissive.set(0x000000);
+      baseMat.emissiveIntensity = 0;
+      baseMat.transmission = 1.0;
+      baseMat.transparent = true;
+      baseMat.metalness = 0.0;
+      baseMat.roughness = 0.06;
+      baseMat.ior = 1.48;
+      baseMat.thickness = 1.2;
+      baseMat.clearcoat = 1.0;
+      baseMat.clearcoatRoughness = 0.02;
+      baseMat.envMapIntensity = 1.25;
+      baseMat.iridescence = 1.0;
+      baseMat.iridescenceIOR = 1.3;
+      baseMat.iridescenceThicknessRange = [120, 820];
+      baseMat.attenuationColor.set(0xffffff);
+      baseMat.attenuationDistance = 0.0;
+      baseMat.normalScale.set(0.55, 0.55);
+
+      if (name === "glass") {
+        baseMat.color.set(0xffffff);
+        baseMat.roughness = 0.05;
+        baseMat.ior = 1.49;
+        baseMat.thickness = 1.35;
+        baseMat.transmission = 1.0;
+        baseMat.iridescence = 1.0;
+        baseMat.envMapIntensity = 1.35;
+        baseMat.attenuationColor.set("#ffffff");
+        baseMat.attenuationDistance = 0.0;
+      }
+      if (name === "water") {
+        baseMat.color.set("#d8f3ff");
+        baseMat.roughness = 0.12;
+        baseMat.ior = 1.33;
+        baseMat.thickness = 1.65;
+        baseMat.transmission = 1.0;
+        baseMat.iridescence = 0.25;
+        baseMat.envMapIntensity = 1.1;
+        baseMat.attenuationColor.set("#bfe9ff");
+        baseMat.attenuationDistance = 2.2;
+        baseMat.normalScale.set(0.9, 0.9);
+      }
+      if (name === "lava") {
+        baseMat.color.set("#220a06");
+        baseMat.transmission = 0.0;
+        baseMat.transparent = false;
+        baseMat.roughness = 0.7;
+        baseMat.metalness = 0.05;
+        baseMat.iridescence = 0.0;
+        baseMat.emissive.set("#ff4a1a");
+        baseMat.emissiveIntensity = 1.1;
+        baseMat.envMapIntensity = 0.9;
+        baseMat.normalScale.set(1.0, 1.0);
+      }
+      if (name === "neon") {
+        baseMat.color.set("#0b0d10");
+        baseMat.transmission = 0.0;
+        baseMat.transparent = false;
+        baseMat.roughness = 0.25;
+        baseMat.metalness = 0.1;
+        baseMat.iridescence = 0.0;
+        baseMat.emissive.set("#7c5cff");
+        baseMat.emissiveIntensity = 1.8;
+        baseMat.envMapIntensity = 1.2;
+        baseMat.normalScale.set(0.2, 0.2);
+      }
+      if (name === "metal") {
+        baseMat.color.set("#bfc7d4");
+        baseMat.transmission = 0.0;
+        baseMat.transparent = false;
+        baseMat.metalness = 1.0;
+        baseMat.roughness = 0.22;
+        baseMat.iridescence = 0.0;
+        baseMat.envMapIntensity = 1.5;
+        baseMat.normalScale.set(0.85, 0.85);
+      }
+      if (name === "candy") {
+        baseMat.color.set("#ffd7ef");
+        baseMat.transmission = 0.65;
+        baseMat.ior = 1.38;
+        baseMat.thickness = 0.9;
+        baseMat.roughness = 0.22;
+        baseMat.metalness = 0.0;
+        baseMat.clearcoat = 1.0;
+        baseMat.clearcoatRoughness = 0.04;
+        baseMat.iridescence = 0.35;
+        baseMat.envMapIntensity = 1.15;
+        baseMat.normalScale.set(0.7, 0.7);
+      }
+
+      if (drawMesh) drawMesh.material = baseMat;
+      ui.status.textContent = `preset: ${name}`;
+    }
+
+    function setNormalType(t) {
+      state.normType = t;
+      ui.status.textContent = `normal: ${t}`;
+    }
+
+    function heightAt(u, v, time, type) {
+      const x = u * 2 - 1;
+      const y = v * 2 - 1;
+
+      if (type === "ripple") {
+        const r = Math.sqrt(x * x + y * y);
+        return 0.5 + 0.5 * Math.sin((r * 10.0 - time * 2.1) * 1.35);
+      }
+      if (type === "noise") {
+        function rnd(a, b) {
+          const s = Math.sin(a * 127.1 + b * 311.7 + time * 0.4) * 43758.5453;
+          return s - Math.floor(s);
+        }
+        const fx = u * 8.0, fy = v * 8.0;
+        const ix = Math.floor(fx), iy = Math.floor(fy);
+        const tx = fx - ix, ty = fy - iy;
+        const a = rnd(ix, iy);
+        const b = rnd(ix + 1, iy);
+        const c = rnd(ix, iy + 1);
+        const d = rnd(ix + 1, iy + 1);
+        const sx = tx * tx * (3 - 2 * tx);
+        const sy = ty * ty * (3 - 2 * ty);
+        const e = a * (1 - sx) + b * sx;
+        const f = c * (1 - sx) + d * sx;
+        return (e * (1 - sy) + f * sy);
+      }
+      if (type === "scratches") {
+        const ang = 0.9;
+        const xr = x * Math.cos(ang) - y * Math.sin(ang);
+        const lines = 0.5 + 0.5 * Math.sin((xr * 26.0) + Math.sin(y * 2.0) * 0.8);
+        const jitter = 0.15 * Math.sin((y * 18.0 + time * 0.8));
+        return THREE.MathUtils.clamp(lines * 0.9 + jitter, 0, 1);
+      }
+      if (type === "bumps") {
+        let h = 0.0;
+        for (let i = 0; i < 5; i++) {
+          const cx = Math.sin(time * 0.3 + i * 12.1) * 0.55;
+          const cy = Math.cos(time * 0.35 + i * 9.7) * 0.55;
+          const dx = x - cx;
+          const dy = y - cy;
+          h += Math.exp(-(dx * dx + dy * dy) * 9.0);
+        }
+        return THREE.MathUtils.clamp(h, 0, 1);
+      }
+      return 0.5;
+    }
+
+    function drawNormalMap(time) {
+      const w = normalCanvas.width, h = normalCanvas.height;
+      const img = nctx.getImageData(0, 0, w, h);
+      const d = img.data;
+
+      const eps = 1.0 / w;
+      const strength = (state.matPreset === "metal") ? 1.35 :
+        (state.matPreset === "lava") ? 1.15 :
+          (state.matPreset === "water") ? 1.05 :
+            0.95;
+
+      for (let j = 0; j < h; j++) {
+        for (let i = 0; i < w; i++) {
+          const u = (i + 0.5) / w;
+          const v = (j + 0.5) / h;
+
+          const hC = heightAt(u, v, time, state.normType);
+          const hX = heightAt(u + eps, v, time, state.normType);
+          const hY = heightAt(u, v + eps, time, state.normType);
+
+          const dhdx = (hX - hC) * strength;
+          const dhdy = (hY - hC) * strength;
+
+          let nx = -dhdx;
+          let ny = -dhdy;
+          let nz = 1.0;
+          const invLen = 1.0 / Math.sqrt(nx * nx + ny * ny + nz * nz);
+          nx *= invLen; ny *= invLen; nz *= invLen;
+
+          const r = (nx * 0.5 + 0.5) * 255;
+          const g = (ny * 0.5 + 0.5) * 255;
+          const b = (nz * 0.5 + 0.5) * 255;
+
+          const idx = (j * w + i) * 4;
+          d[idx + 0] = r;
+          d[idx + 1] = g;
+          d[idx + 2] = b;
+          d[idx + 3] = 255;
+        }
+      }
+      nctx.putImageData(img, 0, 0);
+      normalTex.needsUpdate = true;
+    }
+
+    /* -------------------------
+       Liquid Draw: stroke + auto-loop
+    --------------------------*/
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    const drawPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); // z=0
+    const tmp = new THREE.Vector3();
+
+    let isDrawing = false;
+    let rawPoints = [];
+    let closedStroke = false;
+    let selfIntersected = false;
+
+    let drawMesh = null;
+    let lastAdd = null;
+    let dirty = true;
+    let lastBuildTime = 0;
+    const BUILD_DT = 1 / 30;
+
+    function pointerToPlane(e) {
+      const rect = canvas.getBoundingClientRect();
+      mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouse.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+      raycaster.setFromCamera(mouse, camera);
+      const hit = raycaster.ray.intersectPlane(drawPlane, tmp);
+      return hit ? tmp.clone() : null;
+    }
+
+    function clearAll() {
+      isDrawing = false;
+      rawPoints = [];
+      closedStroke = false;
+      selfIntersected = false;
+      if (drawMesh) {
+        scene.remove(drawMesh);
+        drawMesh.geometry.dispose();
+        drawMesh = null;
+      }
+      markDirty();
+      ui.status.textContent = "cleared";
+    }
+
+    function markDirty() { dirty = true; }
+
+    function smoothPoints(points, amount) {
+      if (amount <= 0 || points.length < 4) return points;
+      const out = points.map(p => p.clone());
+      const a = amount;
+      for (let i = 1; i < out.length - 1; i++) {
+        const p0 = points[i - 1], p1 = points[i], p2 = points[i + 1];
+        const avg = new THREE.Vector3().addVectors(p0, p1).add(p2).multiplyScalar(1 / 3);
+        out[i].lerp(avg, a);
+      }
+      return out;
+    }
+
+    // 2D segment intersection (x,y)
+    function segIntersect2(a, b, c, d) {
+      const ax = a.x, ay = a.y, bx = b.x, by = b.y, cx = c.x, cy = c.y, dx = d.x, dy = d.y;
+      const rpx = bx - ax, rpy = by - ay;
+      const spx = dx - cx, spy = dy - cy;
+      const denom = rpx * spy - rpy * spx;
+      if (Math.abs(denom) < 1e-8) return { hit: false };
+      const t = ((cx - ax) * spy - (cy - ay) * spx) / denom;
+      const u = ((cx - ax) * rpy - (cy - ay) * rpx) / denom;
+      if (t > 0.0 && t < 1.0 && u > 0.0 && u < 1.0) {
+        return { hit: true, p: new THREE.Vector3(ax + t * rpx, ay + t * rpy, 0) };
+      }
+      return { hit: false };
+    }
+
+    function checkSelfIntersection(newPt) {
+      if (rawPoints.length < 4) return null;
+      const a = rawPoints[rawPoints.length - 1];
+      const b = newPt;
+      for (let i = 0; i < rawPoints.length - 3; i++) {
+        const c = rawPoints[i];
+        const d = rawPoints[i + 1];
+        const res = segIntersect2(a, b, c, d);
+        if (res.hit) return res.p;
+      }
+      return null;
+    }
+
+    function finalizeStroke(reason) {
+      isDrawing = false;
+      orbit.enabled = state.orbitEnabled;
+      ui.status.textContent = reason || "stroke committed";
+      closedStroke = true;
+      markDirty();
+    }
+
+    function addPoint(p) {
+      rawPoints.push(p);
+      if (rawPoints.length > state.maxPins) {
+        rawPoints.splice(0, rawPoints.length - state.maxPins);
+      }
+      markDirty();
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      const p = pointerToPlane(e);
+      if (!p) return;
+
+      isDrawing = true;
+      orbit.enabled = false;
+
+      rawPoints = [];
+      closedStroke = false;
+      selfIntersected = false;
+      lastAdd = null;
+
+      addPoint(p);
+      lastAdd = p.clone();
+
+      ui.status.textContent = "drawing…";
+      canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!isDrawing) return;
+      const p = pointerToPlane(e);
+      if (!p) return;
+
+      if (lastAdd && p.distanceTo(lastAdd) < state.spacing) return;
+
+      // close near start
+      if (state.autoLoop && rawPoints.length > 8) {
+        const start = rawPoints[0];
+        const loopDist = state.brushRadius * state.loopFactor;
+        if (p.distanceTo(start) < loopDist) {
+          addPoint(start.clone());
+          finalizeStroke("auto-loop (near start)");
+          return;
+        }
+      }
+
+      // close by self intersection
+      if (state.autoLoop) {
+        const hit = checkSelfIntersection(p);
+        if (hit) {
+          selfIntersected = true;
+          addPoint(hit);
+          finalizeStroke("auto-loop (self-intersection)");
+          return;
+        }
+      }
+
+      addPoint(p);
+      lastAdd = p.clone();
+    });
+
+    canvas.addEventListener("pointerup", (e) => {
+      if (!isDrawing) return;
+      isDrawing = false;
+      orbit.enabled = state.orbitEnabled;
+      ui.status.textContent = closedStroke ? "closed" : "stroke ended";
+      canvas.releasePointerCapture(e.pointerId);
+    });
+
+    /* -------------------------
+       Mesh rebuild
+    --------------------------*/
+    function rebuildMesh() {
+      if (rawPoints.length < 2) return;
+
+      const pts = smoothPoints(rawPoints, state.smooth);
+      const curve = new THREE.CatmullRomCurve3(pts, closedStroke, "catmullrom", 0.5);
+
+      const tubularSegments = THREE.MathUtils.clamp(pts.length * 10, 80, 700);
+      const radius = state.brushRadius;
+      const radialSegments = state.radialSeg;
+      const closed = closedStroke;
+
+      const geo = new THREE.TubeGeometry(curve, tubularSegments, radius, radialSegments, closed);
+
+      if (!baseMat) baseMat = makePhysical();
+      baseMat.wireframe = state.wireframe;
+
+      if (!drawMesh) {
+        drawMesh = new THREE.Mesh(geo, baseMat);
+        scene.add(drawMesh);
+      } else {
+        drawMesh.geometry.dispose();
+        drawMesh.geometry = geo;
+        drawMesh.material = baseMat;
+      }
+
+      ui.hudMesh.textContent = `${tubularSegments}×${radialSegments}`;
+    }
+
+    function demoStroke() {
+      clearAll();
+      const pts = [];
+      const N = 64;
+      for (let i = 0; i < N; i++) {
+        const t = i / (N - 1);
+        const a = t * Math.PI * 2.0;
+        const r = 1.4 + 0.25 * Math.sin(a * 3.0);
+        pts.push(new THREE.Vector3(
+          Math.cos(a) * r,
+          Math.sin(a * 2.0) * 0.85,
+          0
+        ));
+      }
+      rawPoints = pts;
+      closedStroke = true;
+      selfIntersected = false;
+      markDirty();
+      ui.status.textContent = "demo stroke";
+    }
+
+    /* -------------------------
+       Resize
+    --------------------------*/
+    function resize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      if (rt) rt.dispose();
+      rt = makeRT(w, h);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    /* -------------------------
+       Render loop
+    --------------------------*/
+    let t0 = performance.now();
+    let normalT = 0;
+    let lastNormalUpdate = 0;
+
+    applyPreset(state.matPreset);
+    setNormalType(state.normType);
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const t1 = performance.now();
+      const dt = Math.min(0.033, (t1 - t0) / 1000);
+      t0 = t1;
+      const now = t1 / 1000;
+
+      orbit.update();
+
+      ui.hudPts.textContent = String(rawPoints.length);
+      ui.hudClosed.textContent = closedStroke ? "yes" : "no";
+      ui.hudClosed.className = closedStroke ? "ok" : "no";
+      ui.hudInter.textContent = selfIntersected ? "yes" : "no";
+      ui.hudInter.className = selfIntersected ? "wa" : "no";
+
+      if (dirty && (now - lastBuildTime) > BUILD_DT) {
+        if (rawPoints.length >= 2) rebuildMesh();
+        dirty = false;
+        lastBuildTime = now;
+      }
+
+      normalT += dt;
+      const normalHz = 15;
+      if ((now - lastNormalUpdate) > (1 / normalHz)) {
+        drawNormalMap(normalT);
+        lastNormalUpdate = now;
+      }
+
+      // Flow / Pulse animations
+      if (baseMat) {
+        if (state.matPreset === "water") {
+          baseMat.normalMap.repeat.set(2.0, 1.2);
+          baseMat.normalMap.offset.x = (baseMat.normalMap.offset.x + dt * 0.08) % 1;
+          baseMat.normalMap.offset.y = (baseMat.normalMap.offset.y + dt * 0.02) % 1;
+        }
+        if (state.matPreset === "lava") {
+          baseMat.normalMap.repeat.set(1.2, 1.2);
+          baseMat.normalMap.offset.x = (baseMat.normalMap.offset.x + dt * 0.02) % 1;
+          baseMat.normalMap.offset.y = (baseMat.normalMap.offset.y + dt * 0.01) % 1;
+          baseMat.emissiveIntensity = 1.05 + Math.sin(now * 1.6) * 0.15;
+        }
+        if (state.matPreset === "neon") {
+          baseMat.emissiveIntensity = 1.4 + (Math.sin(now * 3.0) * 0.5 + 0.5) * 1.4;
+        }
+      }
+
+      // Auto rotate for show
+      if (drawMesh && state.autoRotate && !isDrawing) {
+        drawMesh.rotation.y += dt * 0.25;
+        drawMesh.rotation.x = Math.sin(now * 0.35) * 0.08;
+      }
+
+      // Post uniforms
+      postMat.uniforms.uChroma.value = state.chroma;
+      postMat.uniforms.uTime.value = now;
+
+      renderer.setRenderTarget(rt);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+
+      postMat.uniforms.tDiffuse.value = rt.texture;
+      renderer.render(postScene, postCam);
+    }
+    animate();
+
+  </script>
+</body>
+
+</html>
