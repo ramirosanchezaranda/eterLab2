@@ -13,7 +13,7 @@ export function initResize(
     const height = canvas.clientHeight;
     
     // Mantener el pixelRatio actual (no cambiarlo en resize)
-    const currentPixelRatio = renderer.getPixelRatio();
+    renderer.getPixelRatio(); // read current ratio (kept for renderer state)
     
     renderer.setSize(width, height, false);
     

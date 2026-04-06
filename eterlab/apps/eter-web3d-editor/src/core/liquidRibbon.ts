@@ -18,7 +18,7 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 // CONFIGURACIÓN
 // ============================================================================
 
-const MAX_POINTS = 300;
+// const MAX_POINTS = 300; // reserved for future capacity checks
 const MIN_POINTS_FOR_TUBE = 4;
 const MIN_POINTS_FOR_LOOP = 8;
 
@@ -1044,7 +1044,7 @@ export function createRibbonMaterial(type: RibbonMaterialType): THREE.Material {
   return createRibbonMaterialWithNormal(type, null);
 }
 
-export function updateAllRibbons(deltaTime: number): void {
+export function updateAllRibbons(_deltaTime: number): void {
   // Compatibilidad - ahora se usa LiquidRibbon.update()
 }
 

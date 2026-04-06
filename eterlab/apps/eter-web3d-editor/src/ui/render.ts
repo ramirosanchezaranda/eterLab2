@@ -9,11 +9,10 @@
 import { addSlider } from "./addSlider";
 import { slidersRender } from "./dom";
 import { 
-  quality, 
-  setQualityPreset, 
+  quality,
+  setQualityPreset,
   setQualityValue,
   getQualityLabel,
-  QUALITY_PRESETS
 } from "../core/quality";
 
 // Callbacks para actualizar el renderer y composer

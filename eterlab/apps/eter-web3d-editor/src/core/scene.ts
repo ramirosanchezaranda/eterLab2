@@ -177,9 +177,9 @@ export function createScene(bgColor: string, renderer: THREE.WebGLRenderer) {
  * Aplica un preset de escena
  */
 export function applyScenePreset(
-  scene: THREE.Scene, 
+  scene: THREE.Scene,
   preset: ScenePreset,
-  renderer?: THREE.WebGLRenderer
+  _renderer?: THREE.WebGLRenderer
 ): void {
   const config = scenePresets[preset];
   if (!config) return;
@@ -229,7 +229,7 @@ export function setGradientBackground(
   scene: THREE.Scene,
   topColor: number,
   bottomColor: number,
-  renderer: THREE.WebGLRenderer
+  _renderer: THREE.WebGLRenderer
 ): void {
   const canvas = document.createElement('canvas');
   canvas.width = 2;

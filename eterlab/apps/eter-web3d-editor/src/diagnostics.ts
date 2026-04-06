@@ -7,7 +7,7 @@ export async function logDiagnostics() {
   
   // Verificar módulos de Three.js
   try {
-    const THREE = await import('three');
+    await import('three');
     console.log('✅ Three.js cargado correctamente');
   } catch (e) {
     console.error('❌ Error cargando Three.js:', e);
@@ -44,24 +44,17 @@ export function testControls() {
   }
   
   // Test de event listeners
-  let hasPointerDown = false;
-  let hasWheel = false;
-  let hasKeyDown = false;
-  
   canvas.addEventListener('pointerdown', function testPointer() {
-    hasPointerDown = true;
     console.log('✅ pointerdown funciona');
     canvas.removeEventListener('pointerdown', testPointer);
   }, { once: true });
   
   canvas.addEventListener('wheel', function testWheel() {
-    hasWheel = true;
     console.log('✅ wheel funciona');
     canvas.removeEventListener('wheel', testWheel);
   }, { once: true });
   
   window.addEventListener('keydown', function testKey() {
-    hasKeyDown = true;
     console.log('✅ keydown funciona');
     window.removeEventListener('keydown', testKey);
   }, { once: true });

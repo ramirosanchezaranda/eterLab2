@@ -4,7 +4,7 @@ import { params } from '../state/params';
 import { addSlider, clearEl } from './helpers';
 import { slidersShape, slidersPin, slidersRender } from './dom';
 import { uniforms } from '../core/renderer';
-import { pins, getSelectedPin, refreshPinsList, pinLabel } from '../core/pins';
+import { pins, getSelectedPin, refreshPinsList } from '../core/pins';
 import { requestResize } from '../core/loop';
 
 // ── Shape sliders ──

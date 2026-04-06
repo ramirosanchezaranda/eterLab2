@@ -6,9 +6,9 @@
  */
 
 import * as THREE from "three";
-import { getSelectableRoots, setSelected, setSoloTarget, frameSelected } from "../core/selection";
+import { getSelectableRoots, setSelected, frameSelected } from "../core/selection";
 import { applyVisibility, applySolo, toggleLock } from "../core/visibility";
-import { layersEl, selName } from "./dom";
+import { selName } from "./dom";
 import { soloTarget, selected } from "../core/selection";
 
 const collapsedGroups = new Set<string>();

@@ -141,10 +141,10 @@ export function setupExportUI(canvas: HTMLCanvasElement, btnPng: HTMLElement, bt
  * Inicializa los handlers de exportación
  */
 export function initExportHandlers(
-  renderer: THREE.WebGLRenderer,
-  scene: THREE.Scene,
-  camera: THREE.Camera,
-  composer: any
+  _renderer: THREE.WebGLRenderer,
+  _scene: THREE.Scene,
+  _camera: THREE.Camera,
+  _composer: unknown
 ) {
   // Stub function - handlers de exportación se pueden implementar aquí
   console.log('✅ Export handlers initialized');

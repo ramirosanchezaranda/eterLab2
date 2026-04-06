@@ -63,8 +63,6 @@ function debugSceneLightsAndObjects() {
  */
 
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { TransformControls } from "three/addons/controls/TransformControls.js";
 import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
 
 // Core
@@ -76,7 +74,7 @@ import { initControls } from "./core/input";
 import { deform } from "./core/deform";
 import { updateMetaballs, updateDeformUniforms, clock, paused, frozenTime, togglePause } from "./core/loop";
 import { 
-  addSphere, addPlane, addCube, addTorus, addGlassOrb, updatePrimitiveQuality,
+  addSphere, addPlane, addCube, addTorus, addGlassOrb,
   addWaterDrop, addMercuryBlob, addCrystal, addHologram, addNeonRing, 
   addPlasmaSphere, addKnot, addCylinder, addCone
 } from "./core/primitives";
@@ -91,14 +89,13 @@ import {
   makeGold, makeRoseGold, makeCopper, makeObsidian,
   makePearl, makeVelvet, makeCeramic, makeFrostedGlass,
   makeLiquidGlassSubtle, makeLiquidGlassEditorial, makeLiquidGlassAggressive,
-  makeGradientLiquidSunset, makeGradientLiquidOcean, makeGradientLiquidNeon, makeGradientLiquidAurora
 } from "./core/materials";
-import { applyScenePreset, ScenePreset } from "./core/scene";
+import { applyScenePreset } from "./core/scene";
 import { applySolo } from "./core/visibility";
 import { initResize } from "./core/resize";
-import { quality, setQualityPreset, onQualityChange, getQualityInfo } from "./core/quality";
+import { quality, setQualityPreset, getQualityInfo } from "./core/quality";
 import { setupImageImport, updateImagePlaneQuality } from "./core/imageAsPlane";
-import { setupNormalMapImport, updateNormalMapOptions, NormalMapOptions } from "./core/normalMapGenerator";
+import { setupNormalMapImport } from "./core/normalMapGenerator";
 import { updateSceneLOD } from "./core/lod";
 
 // UI
@@ -120,7 +117,6 @@ import {
   clearSceneObjects
 } from "./state/presets";
 import { firstPhysicalMaterial } from "./ui/addSlider";
-import { patchMeshForDeform } from "./core/deform";
 
 // ========================================
 // INICIO - CALIDAD LOW POR DEFECTO
@@ -185,13 +181,13 @@ console.log('[DEBUG] Cámara forzada a', camera.position, 'lookAt (0,2,0)');
 const { orbit, transform } = initControls(camera, renderer, scene);
 
 // Asegurar listeners de wheel y pointermove para OrbitControls
-dom.canvas.addEventListener('wheel', (e) => {
+dom.canvas.addEventListener('wheel', (_e) => {
   // OrbitControls ya maneja el evento, pero esto asegura que no se bloquee
   // y que el canvas tenga focus para scroll
   if (document.activeElement !== dom.canvas) dom.canvas.focus();
 }, { passive: false });
 
-dom.canvas.addEventListener('pointermove', (e) => {
+dom.canvas.addEventListener('pointermove', (_e) => {
   // Dummy handler para asegurar que OrbitControls reciba eventos
 }, { passive: true });
 
@@ -1623,7 +1619,7 @@ dom.canvas.addEventListener('pointerdown', (e) => {
 
 dom.canvas.addEventListener('pointermove', (e) => {
   if (!isDrawingRibbon || !ribbonActive) return;
-  
+
   e.preventDefault();
   e.stopPropagation();
   e.stopImmediatePropagation();

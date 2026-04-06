@@ -2,7 +2,6 @@
  * Tweak rápido de parámetros con Shift+drag
  */
 
-import * as THREE from "three";
 import { selected } from "../core/selection";
 import { firstPhysicalMaterial } from "./addSlider";
 import { refreshMaterialUI } from "./material";

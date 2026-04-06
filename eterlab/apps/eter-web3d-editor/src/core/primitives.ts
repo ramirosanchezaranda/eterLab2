@@ -1,8 +1,7 @@
 import * as THREE from "three";
 import { 
-  makeGlass, makeIridescent, makeWater, makeMercury, 
+  makeGlass, makeIridescent, makeWater, makeMercury,
   makeHolographic, makeCrystal, makeNeonGlow, makePlasma,
-  makeChrome, makeGold
 } from "./materials";
 import { patchMeshForDeform } from "./deform";
 import { setSelected, getSelectableRoots } from "./selection";
@@ -12,8 +11,8 @@ import { RectAreaLight } from "three";
 import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLightUniformsLib.js';
 import { makeGeoHigh } from "./lod";
 
-// Contador para posicionar objetos en espiral
-let objectCount = 0;
+// Contador reservado para futuro uso en posicionamiento en espiral
+// let objectCount = 0;
 
 /**
  * Calcula una posición única para cada nuevo objeto

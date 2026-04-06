@@ -4,7 +4,6 @@
  */
 
 import * as THREE from "three";
-import { quality } from "./quality";
 
 // Cache de geometrías para reuso
 const geoCache = new Map<string, THREE.BufferGeometry>();

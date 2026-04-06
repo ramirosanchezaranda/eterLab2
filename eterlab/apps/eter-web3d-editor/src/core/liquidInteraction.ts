@@ -244,7 +244,7 @@ export function initLiquidDrawing(
 export function initObjectDragging(
   canvas: HTMLCanvasElement,
   camera: THREE.Camera,
-  scene: THREE.Scene,
+  _scene: THREE.Scene,
   orbit: any,
   getSelected: () => THREE.Object3D | null,
   isTransformActive: () => boolean

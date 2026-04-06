@@ -6,7 +6,7 @@ import { selected, addSphere, addPlane, addBox, addTorus, addCapsule,
          deleteSelected, frameSelected, setToolMode, toolMode } from "../core/objects";
 import { applyMaterialPreset, matRobotClean, matGlass, matChrome } from "../core/materials";
 import { draw, drawOverlayAll, create3DFromCurrentStroke } from "../core/draw";
-import { savePreset, exportPresetJSON, importPresetJSON, clearAllPresets, renderPresetList } from "../core/presets";
+import { savePreset, exportPresetJSON, importPresetJSON, clearAllPresets } from "../core/presets";
 import { refreshAllUI } from "./sliders";
 
 // ── Button bindings ───────────────────────────────
