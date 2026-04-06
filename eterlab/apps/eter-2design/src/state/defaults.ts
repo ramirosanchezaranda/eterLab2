@@ -130,11 +130,15 @@ export function loadState() {
       state.toggles = { ...state.toggles, ...obj.toggles };
       state.params = { ...state.params, ...obj.params };
     }
-  } catch (e) { }
+  } catch (e) {
+    console.warn('[eter-2design] Failed to load state from localStorage:', e);
+  }
 }
 
 export function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ toggles: state.toggles, params: state.params }));
-  } catch (e) { }
+  } catch (e) {
+    console.warn('[eter-2design] Failed to save state to localStorage:', e);
+  }
 }
