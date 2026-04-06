@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-nocheck — TODO: remove (needs Three.js type guards)
 // eter-2design — Button handlers, recording, export, image input, pins, device
 // ------------------------------------------------------------------------------
 

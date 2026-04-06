@@ -1,4 +1,3 @@
-// @ts-nocheck
 // eter-2design — presets map + apply
 // -----------------------------------
 

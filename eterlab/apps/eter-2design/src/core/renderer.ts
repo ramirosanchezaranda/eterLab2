@@ -1,8 +1,7 @@
-// @ts-nocheck
 // eter-2design — WebGL context, shader compilation, programs, uniforms
 // --------------------------------------------------------------------
 
-import { canvas, setStatus } from "../ui/dom";
+import { canvas } from "../ui/dom";
 
 // Import shader sources via Vite ?raw
 import VS from "../shaders/vertex.glsl?raw";

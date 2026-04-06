@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-nocheck — TODO: remove (needs Three.js type guards)
 // eter-draw-lab — Three.js renderer, scene, camera, lights, environment, controls, post-processing
 
 import * as THREE from "three";

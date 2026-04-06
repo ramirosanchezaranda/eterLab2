@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-nocheck — TODO: remove (needs Three.js type guards)
 // eter-2design — EXIF orientation, image decode, upload, placeholder
 // -------------------------------------------------------------------
 

@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-nocheck — TODO: remove (needs Three.js type guards)
 // eter-draw-lab — selection, layers, picking, tool mode, primitives, GLB import, scene graph
 
 import * as THREE from "three";

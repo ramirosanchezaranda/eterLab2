@@ -1,4 +1,3 @@
-// @ts-nocheck
 // eter-2design — Main orchestrator (procedural init)
 // ============================================================
 // Entry point: wires all modules together in the correct order.

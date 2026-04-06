@@ -1,4 +1,3 @@
-// @ts-nocheck
 // eter-draw-lab — modular Vite entry point (orchestrator)
 
 import "./styles/base.css";

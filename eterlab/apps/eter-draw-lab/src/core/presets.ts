@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-nocheck — TODO: remove (needs Three.js type guards)
 // eter-draw-lab — preset system (serialize / deserialize / save / load / import / export)
 
 import * as THREE from "three";

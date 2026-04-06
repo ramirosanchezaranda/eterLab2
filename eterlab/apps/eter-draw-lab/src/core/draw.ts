@@ -1,4 +1,4 @@
-// @ts-nocheck
+// @ts-nocheck — TODO: remove (needs Three.js type guards)
 // eter-draw-lab — draw/edit overlay, CatmullRom smooth, extrude → 3D
 
 import * as THREE from "three";

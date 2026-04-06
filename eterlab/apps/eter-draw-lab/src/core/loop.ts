@@ -1,4 +1,3 @@
-// @ts-nocheck
 // eter-draw-lab — resize handler + render loop
 
 import { canvas, overlay, statusText } from "../ui/dom";
