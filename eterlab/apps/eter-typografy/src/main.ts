@@ -19,6 +19,7 @@ import { updateLiquidUniforms } from "./core/materials";
 import { composer, grainPass, resizePost } from "./core/post";
 import { scene, camera, renderer, orbit } from "./core/scene";
 import { appState } from "./state/app";
+import { initSidebarToggle } from "./utils/sidebar-toggle";
 
 setOnSelectionChange(() => {
   refreshMaterialUI();
@@ -33,6 +34,9 @@ applyBG();
 addMetaballs();
 addGlassCard();
 refreshAllUI();
+
+// Sidebar toggle
+initSidebarToggle();
 
 function resize(): void {
   const w = canvas.clientWidth;

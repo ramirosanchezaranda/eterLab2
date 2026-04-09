@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npx biome:*)",
+      "Bash(npx tsc:*)",
+      "Bash(npx @biomejs/biome format apps/eter-web3d-editor/src/core/metaballs.ts)",
+      "Bash(npx @biomejs/biome format --write apps/eter-web3d-editor/src/core/metaballs.ts)",
+      "Bash(python3 -c \"import json; d=json.load\\(open\\(''package.json''\\)\\); print\\(''scripts:'', list\\(d[''scripts''].keys\\(\\)\\)\\); print\\(''biome:'', ''@biomejs/biome'' in d.get\\(''devDependencies'', {}\\)\\)\")"
+    ]
+  }
+}

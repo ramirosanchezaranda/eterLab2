@@ -13,6 +13,7 @@ import {
   addSphere,
 } from "./core/objects";
 import { matColorEl, emColorEl } from "./ui/dom";
+import { initSidebarToggle } from "./utils/sidebar-toggle";
 
 setOnResize(() => resize());
 setOnSelectionChange(() => refreshMaterialUI());
@@ -29,6 +30,9 @@ applyGlobalMode();
 
 // default object
 addSphere(matColorEl.value, emColorEl.value);
+
+// Sidebar toggle
+initSidebarToggle();
 
 window.addEventListener("resize", () => resize());
 resize();

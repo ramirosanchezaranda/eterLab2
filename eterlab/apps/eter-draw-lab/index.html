@@ -13,9 +13,12 @@
   <!-- LEFT -->
   <aside class="left">
     <div class="brand">
-      <span>[*] <b>ETER.STUDIO</b></span>
+      <button class="left-toggle" id="leftToggle" title="Expandir/colapsar panel">◀</button>
+      <span class="brand-text"><a class="home-link" href="../../index.html">← Inicio</a> · [*] <b>ETER.STUDIO</b></span>
       <span class="pill">v2 • edit points • smooth • presets</span>
     </div>
+
+    <div class="left-content">
 
     <div class="panel">
       <div class="section-title">/SCENE</div>
@@ -64,6 +67,7 @@
       <div class="row"><span>Color</span><input type="color" id="matColor" value="#111111"></div>
       <div class="sliders" id="slidersMat"></div>
     </div>
+    </div> <!-- .left-content -->
   </aside>
 
   <!-- MID -->
@@ -75,10 +79,13 @@
 
   <!-- RIGHT -->
   <aside class="right">
+    <button class="right-toggle" id="rightToggle" title="Expandir/colapsar tools">▶</button>
     <div class="brand" style="margin-bottom:10px;">
       <span><b>TOOLS</b></span>
       <span class="pill" id="toolModePill">mode: select</span>
     </div>
+
+    <div class="right-content">
 
     <div class="tabs">
       <button class="tab active" data-tab="tabDraw">Draw</button>
@@ -157,6 +164,7 @@
         <div class="presetlist" id="presetList"></div>
       </div>
     </div>
+    </div> <!-- .right-content -->
   </aside>
 </div>
 

@@ -36,6 +36,9 @@ import { bindButtons } from "./ui/buttons";
 // 7) Loop
 import { startLoop, resize } from "./core/loop";
 
+// 8) Sidebar toggle
+import { initSidebarToggle } from "./utils/sidebar-toggle";
+
 // ---- Wire resize callback to image module (breaks circular dep) ----
 setResizeCallback(resize);
 
@@ -49,6 +52,9 @@ tagFormFields();
 initSettingsAccordion();
 bindToggleListeners();
 bindButtons();
+
+// ---- Init sidebar toggle ----
+initSidebarToggle();
 
 // ---- Init image (placeholder) ----
 initPlaceholder();

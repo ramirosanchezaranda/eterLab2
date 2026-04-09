@@ -79,9 +79,12 @@
 	<div class="app">
 		<aside class="left">
 			<div class="brand">
-				<span>[*] <b>ETER.WEB-3D</b></span>
+				<button class="left-toggle" id="leftToggle" title="Expandir/colapsar panel">◀</button>
+				<span class="brand-text"><a class="home-link" href="../../index.html">← Inicio</a> · [*] <b>ETER.WEB-3D</b></span>
 				<span class="pill">Spline-like</span>
 			</div>
+
+			<div class="left-content">
 
 			<!-- PRIMITIVAS -->
 			<div class="panel">
@@ -380,6 +383,7 @@
 					<div class="sliders" id="slidersRender"></div>
 				</div>
 			</div>
+			</div>
 
 		</aside>
 		<main class="right">
@@ -406,6 +410,13 @@
 					arrow.textContent = '▶';
 				}
 			});
+		});
+		// Left panel toggle
+		document.getElementById('leftToggle').addEventListener('click', () => {
+			const app = document.querySelector('.app');
+			const btn = document.getElementById('leftToggle');
+			app.classList.toggle('left-collapsed');
+			btn.textContent = app.classList.contains('left-collapsed') ? '▶' : '◀';
 		});
 	</script>
 </body>

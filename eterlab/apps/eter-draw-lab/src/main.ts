@@ -19,6 +19,9 @@ import { clearOverlay, drawOverlayAll, resetDragPoint } from "./core/draw";
 import { bindButtons } from "./ui/buttons";
 import { startLoop } from "./core/loop";
 
+// ── Sidebar toggle ──────────────────────────────────
+import { initSidebarToggle } from "./utils/sidebar-toggle";
+
 // Inject refreshAllUI callback into modules that need it
 setRefreshAllUI(refreshAllUI);
 setPresetsRefreshAllUI(refreshAllUI);
@@ -33,4 +36,5 @@ refreshAllUI();
 setToolMode("select");
 bindButtons();
 renderPresetList();
+initSidebarToggle();
 startLoop();
