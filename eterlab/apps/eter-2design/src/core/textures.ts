@@ -48,7 +48,7 @@ export function setSrcDimensions(w: number, h: number) {
 }
 
 // ---- Render-to-image lock ----
-export let lockRenderToImage = true;
+export const lockRenderToImage = true;
 export let lastUploadedNativeW = 0;
 export let lastUploadedNativeH = 0;
 

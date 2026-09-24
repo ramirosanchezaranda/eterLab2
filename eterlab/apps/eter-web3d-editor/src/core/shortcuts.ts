@@ -88,11 +88,12 @@ export function bindGizmoShortcuts(
         showToast("↕️ Scale (R)");
         break;
 
-      case "g":
+      case "g": {
         const newSpace = toggleGizmoSpace(gizmo);
         callbacks?.onSpaceChange?.(newSpace);
         showToast(`🌐 Space: ${newSpace.toUpperCase()}`);
         break;
+      }
     }
 
     // Shift para snapping (usar e.shiftKey es más confiable)

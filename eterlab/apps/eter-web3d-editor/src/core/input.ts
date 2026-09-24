@@ -1,6 +1,6 @@
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
-import * as THREE from "three";
+import type * as THREE from "three";
 import { applySplineDefaults } from "./gizmo";
 import { bindGizmoShortcuts } from "./shortcuts";
 
@@ -28,7 +28,9 @@ export function initControls(
     obj.userData._neverSelect = true;
     obj.userData._isGizmo = true;
     if (obj.children && obj.children.length) {
-      obj.children.forEach((child) => markNeverSelectRecursive(child));
+      obj.children.forEach((child) => {
+        markNeverSelectRecursive(child);
+      });
     }
   }
 
@@ -72,7 +74,9 @@ function updateGizmoModeUI(mode: "translate" | "rotate" | "scale"): void {
   const btnRotate = document.getElementById("btnToolRotate");
   const btnScale = document.getElementById("btnToolScale");
 
-  [btnMove, btnRotate, btnScale].forEach((btn) => btn?.classList.remove("active"));
+  [btnMove, btnRotate, btnScale].forEach((btn) => {
+    btn?.classList.remove("active");
+  });
 
   switch (mode) {
     case "translate":

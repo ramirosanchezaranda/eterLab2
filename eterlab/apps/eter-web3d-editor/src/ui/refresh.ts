@@ -7,7 +7,7 @@
  * Sincroniza todos los paneles y sliders con el estado actual.
  */
 
-import * as THREE from "three";
+import type * as THREE from "three";
 import { refreshMaterialUI } from "./material";
 import { refreshDeformUI } from "./deform";
 import { refreshRenderUI } from "./render";

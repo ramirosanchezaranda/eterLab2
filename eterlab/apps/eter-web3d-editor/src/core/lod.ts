@@ -193,6 +193,8 @@ export function updateSceneLOD(
  * Limpia el cache de geometrías (llamar al cambiar calidad global)
  */
 export function clearGeoCache(): void {
-  geoCache.forEach((geo) => geo.dispose());
+  geoCache.forEach((geo) => {
+    geo.dispose();
+  });
   geoCache.clear();
 }

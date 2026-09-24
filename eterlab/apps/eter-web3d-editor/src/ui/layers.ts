@@ -5,7 +5,7 @@
  * - Jerarquía visual
  */
 
-import * as THREE from "three";
+import type * as THREE from "three";
 import { getSelectableRoots, setSelected, frameSelected } from "../core/selection";
 import { applyVisibility, applySolo, toggleLock } from "../core/visibility";
 import { selName } from "./dom";
@@ -115,7 +115,7 @@ function createLayerItem(
     (e) => e.textContent,
   );
   let displayName = obj.name || obj.type || "Object";
-  let count = siblings.filter((n) => n === displayName).length;
+  const count = siblings.filter((n) => n === displayName).length;
   if (count > 0) displayName += ` (${count + 1})`;
 
   // Icon

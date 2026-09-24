@@ -1,6 +1,6 @@
 // eter-draw-lab — slider helper + refresh UI functions
 
-import * as THREE from "three";
+import type * as THREE from "three";
 import {
   slidersMat,
   slidersDof,

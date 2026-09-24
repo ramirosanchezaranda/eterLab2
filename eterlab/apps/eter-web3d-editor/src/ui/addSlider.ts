@@ -1,5 +1,5 @@
 import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
-import * as THREE from "three";
+import type * as THREE from "three";
 
 export function addSlider(
   container: HTMLElement,

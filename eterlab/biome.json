@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.0.0/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.4.10/schema.json",
   "linter": {
     "enabled": true,
     "rules": {
@@ -16,6 +16,13 @@
     "lineWidth": 100
   },
   "files": {
-    "includes": ["apps/**/*.ts", "apps/**/*.tsx", "!node_modules/**", "!dist/**"]
+    "includes": ["apps/**/*.ts", "shared/**/*.ts", "!**/node_modules", "!**/dist"]
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "off"
+      }
+    }
   }
 }

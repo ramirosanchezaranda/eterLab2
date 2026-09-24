@@ -6,7 +6,10 @@ setTimeout(() => {
     obj.position.set(0, 1 + i * 2, 0); // apilar objetos para que no se tapen
     const _mat: any = (obj as any).material;
     if (_mat) {
-      if (Array.isArray(_mat)) _mat.forEach((m: any) => (m.visible = true));
+      if (Array.isArray(_mat))
+        _mat.forEach((m: any) => {
+          m.visible = true;
+        });
       else _mat.visible = true;
     }
     if (obj.scale) obj.scale.set(1, 1, 1);
@@ -36,7 +39,10 @@ function debugSceneLightsAndObjects() {
       obj.position.set(0, 1 + i * 2, 0); // apilar objetos para que no se tapen
       const _mat: any = (obj as any).material;
       if (_mat) {
-        if (Array.isArray(_mat)) _mat.forEach((m: any) => (m.visible = true));
+        if (Array.isArray(_mat))
+          _mat.forEach((m: any) => {
+            m.visible = true;
+          });
         else _mat.visible = true;
       }
       console.log(
@@ -614,11 +620,12 @@ window.addEventListener("keydown", (e) => {
   }
 
   switch (e.code) {
-    case "Space":
+    case "Space": {
       e.preventDefault();
       const { resize } = initResize(renderer, camera, composer, () => paused);
       togglePause(clock, dom.btnPlayPause, resize);
       break;
+    }
     // Gizmo mode shortcuts (W/E/R)
     case "KeyW":
       transform.setMode("translate");
@@ -635,12 +642,13 @@ window.addEventListener("keydown", (e) => {
       updateToolButtons("scale");
       showGizmoToast("↕️ Scale (R)");
       break;
-    case "KeyG":
+    case "KeyG": {
       // Toggle local/world space
       const newSpace = transform.space === "local" ? "world" : "local";
       transform.setSpace(newSpace);
       showGizmoToast(`🌐 Space: ${newSpace.toUpperCase()}`);
       break;
+    }
     case "Delete":
     case "Backspace":
       deleteSelected(scene);
@@ -745,7 +753,9 @@ function updateToolButtons(mode: "translate" | "rotate" | "scale") {
   const btnMove = document.getElementById("btnToolMove");
   const btnRotate = document.getElementById("btnToolRotate");
   const btnScale = document.getElementById("btnToolScale");
-  [btnMove, btnRotate, btnScale].forEach((b) => b?.classList.remove("active"));
+  [btnMove, btnRotate, btnScale].forEach((b) => {
+    b?.classList.remove("active");
+  });
   if (mode === "translate") btnMove?.classList.add("active");
   if (mode === "rotate") btnRotate?.classList.add("active");
   if (mode === "scale") btnScale?.classList.add("active");
@@ -1483,7 +1493,7 @@ if (fileImageInput) {
 
 const fileNormalMapInput = document.getElementById("fileImageNormal") as HTMLInputElement;
 let lastNormalMapMesh: THREE.Mesh | null = null;
-let normalMapOptions = {
+const normalMapOptions = {
   strength: 1.0,
   blur: 1,
   invertR: false,
@@ -1685,7 +1695,9 @@ const materialButtons = document.querySelectorAll("[data-mat]");
 materialButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     // Remove active from all
-    materialButtons.forEach((b) => b.classList.remove("active"));
+    materialButtons.forEach((b) => {
+      b.classList.remove("active");
+    });
     // Add active to clicked
     btn.classList.add("active");
     // Set material type
@@ -1707,7 +1719,9 @@ const normalMapButtons = document.querySelectorAll("[data-nm]");
 normalMapButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     // Remove active from all
-    normalMapButtons.forEach((b) => b.classList.remove("active"));
+    normalMapButtons.forEach((b) => {
+      b.classList.remove("active");
+    });
     // Add active to clicked
     btn.classList.add("active");
     // Set normal map type

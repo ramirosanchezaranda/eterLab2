@@ -40,14 +40,14 @@ export function exifOrientationFromJPEG(arrayBuffer: ArrayBuffer): number {
         const exif0 = dv.getUint32(offset, false);
         const exif1 = dv.getUint16(offset + 4, false);
         if (exif0 !== 0x45786966 || exif1 !== 0x0000) return 1;
-        let tiff = offset + 6;
+        const tiff = offset + 6;
         if (tiff + 8 > dv.byteLength) return 1;
         const endian = dv.getUint16(tiff, false);
         const le = endian === 0x4949;
         const magic = dv.getUint16(tiff + 2, le);
         if (magic !== 0x002a) return 1;
         const ifd0Off = dv.getUint32(tiff + 4, le);
-        let ifd0 = tiff + ifd0Off;
+        const ifd0 = tiff + ifd0Off;
         if (ifd0 + 2 > dv.byteLength) return 1;
         const count = dv.getUint16(ifd0, le);
         for (let i = 0; i < count; i++) {

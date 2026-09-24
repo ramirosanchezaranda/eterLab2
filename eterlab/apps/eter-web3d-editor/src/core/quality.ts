@@ -159,7 +159,9 @@ export function onQualityChange(listener: QualityChangeListener): () => void {
 }
 
 function notifyListeners(changedKeys: string[]) {
-  listeners.forEach((listener) => listener(quality, changedKeys));
+  listeners.forEach((listener) => {
+    listener(quality, changedKeys);
+  });
 }
 
 /**

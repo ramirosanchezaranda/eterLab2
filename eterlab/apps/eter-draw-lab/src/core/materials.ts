@@ -94,10 +94,8 @@ function guessMaterialType(m) {
 
 export function applyMaterialSnapshot(target, snap) {
   if (!snap) return;
-  let base;
-  if (snap.type === "chrome") base = matChrome();
-  else if (snap.type === "glass") base = matGlass();
-  else base = matRobotClean();
+  const base =
+    snap.type === "chrome" ? matChrome() : snap.type === "glass" ? matGlass() : matRobotClean();
 
   base.color.set(snap.color || "#111111");
   base.metalness = snap.metalness ?? base.metalness;

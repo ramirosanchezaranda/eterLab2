@@ -805,7 +805,9 @@ function makeSimpleNode(id: string, title: string, badge: string) {
 }
 
 export function initNodes(): void {
-  nodeOverlay.querySelectorAll(".node").forEach((n) => n.remove());
+  nodeOverlay.querySelectorAll(".node").forEach((n) => {
+    n.remove();
+  });
   nodeEls.clear();
 
   const inNode = makeSimpleNode("input", "INPUT", "SCENE");

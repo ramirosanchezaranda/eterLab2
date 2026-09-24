@@ -98,9 +98,9 @@ function generateNormalMapFromImage(
       const dZ = 1.0;
       const len = Math.sqrt(dX * dX + dY * dY + dZ * dZ);
 
-      let nx = dX / len;
-      let ny = dY / len;
-      let nz = dZ / len;
+      const nx = dX / len;
+      const ny = dY / len;
+      const nz = dZ / len;
 
       // Convertir de [-1,1] a [0,255]
       dstData.data[idx * 4] = Math.floor((nx * 0.5 + 0.5) * 255);

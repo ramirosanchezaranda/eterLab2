@@ -666,7 +666,9 @@ export function applyMaterialPreset(presetFn: () => THREE.Material) {
     if (selected.material) {
       const oldMaterial = selected.material;
       if (Array.isArray(oldMaterial)) {
-        oldMaterial.forEach((m) => m?.dispose?.());
+        oldMaterial.forEach((m) => {
+          m?.dispose?.();
+        });
       } else {
         oldMaterial?.dispose?.();
       }
@@ -682,7 +684,9 @@ export function applyMaterialPreset(presetFn: () => THREE.Material) {
       if (n.material) {
         const oldMaterial = n.material;
         if (Array.isArray(oldMaterial)) {
-          oldMaterial.forEach((m: any) => m?.dispose?.());
+          oldMaterial.forEach((m: any) => {
+            m?.dispose?.();
+          });
         } else {
           oldMaterial?.dispose?.();
         }

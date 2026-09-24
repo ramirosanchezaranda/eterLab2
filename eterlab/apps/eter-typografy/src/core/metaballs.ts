@@ -1,6 +1,6 @@
 // ── Metaballs (Marching Cubes) ──
 
-import * as THREE from "three";
+import type * as THREE from "three";
 import { MarchingCubes } from "three/addons/objects/MarchingCubes.js";
 
 import { scene } from "./scene";

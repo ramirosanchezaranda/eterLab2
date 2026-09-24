@@ -5,7 +5,7 @@
 // 2. Añadido export de frameSelected como alias para compatibilidad
 
 import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 /**
  * Crea y retorna la cámara principal de la escena

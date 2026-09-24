@@ -39,8 +39,12 @@ export function bindButtons() {
   // Tabs
   document.querySelectorAll(".tab").forEach((btn) => {
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((b) => b.classList.remove("active"));
-      document.querySelectorAll(".tabpane").forEach((p) => p.classList.remove("active"));
+      document.querySelectorAll(".tab").forEach((b) => {
+        b.classList.remove("active");
+      });
+      document.querySelectorAll(".tabpane").forEach((p) => {
+        p.classList.remove("active");
+      });
       btn.classList.add("active");
       document.getElementById((btn as HTMLElement).dataset.tab!)!.classList.add("active");
     });

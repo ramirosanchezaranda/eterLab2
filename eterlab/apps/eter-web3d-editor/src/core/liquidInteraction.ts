@@ -218,7 +218,9 @@ export function initLiquidDrawing(
       merged.userData.visible = true;
 
       const center = new THREE.Vector3();
-      currentDrops.forEach((d) => center.add(d.position));
+      currentDrops.forEach((d) => {
+        center.add(d.position);
+      });
       center.divideScalar(currentDrops.length);
 
       currentDrops.forEach((d) => {
@@ -251,8 +253,8 @@ export function initObjectDragging(
   isTransformActive: () => boolean,
 ): void {
   let isDragging = false;
-  let dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  let dragOffset = new THREE.Vector3();
+  const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+  const dragOffset = new THREE.Vector3();
   const raycaster = new THREE.Raycaster();
   const mouse = new THREE.Vector2();
 

@@ -122,7 +122,10 @@ export function deleteSelected(scene: THREE.Scene) {
   selected.traverse?.((n: any) => {
     if (n.isMesh) {
       n.geometry?.dispose?.();
-      if (Array.isArray(n.material)) n.material.forEach((m: any) => m?.dispose?.());
+      if (Array.isArray(n.material))
+        n.material.forEach((m: any) => {
+          m?.dispose?.();
+        });
       else n.material?.dispose?.();
     }
   });

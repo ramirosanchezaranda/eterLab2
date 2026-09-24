@@ -3,7 +3,7 @@
 // ------------------------------------------------------------------------------
 
 import { state, defaults, saveState } from "../state/defaults";
-import { applyPreset, PresetName } from "../state/presets";
+import { applyPreset, type PresetName } from "../state/presets";
 import {
   canvas,
   btnUpload,

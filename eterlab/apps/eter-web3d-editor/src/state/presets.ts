@@ -135,7 +135,10 @@ export function clearSceneObjects(
     o.traverse?.((n: any) => {
       if (n.isMesh) {
         n.geometry?.dispose?.();
-        if (Array.isArray(n.material)) n.material.forEach((mm: any) => mm?.dispose?.());
+        if (Array.isArray(n.material))
+          n.material.forEach((mm: any) => {
+            mm?.dispose?.();
+          });
         else n.material?.dispose?.();
       }
     });

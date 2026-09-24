@@ -268,7 +268,9 @@ export function renderSliders() {
   const addFx = (key: string, defs: any[]) => {
     const panel = panelMap.get(key);
     if (!panel || !state.toggles[key]) return;
-    defs.forEach((def) => makeSlider(panel, def));
+    defs.forEach((def) => {
+      makeSlider(panel, def);
+    });
   };
 
   addFx("stippling", [
