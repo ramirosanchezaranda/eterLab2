@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import path from 'path'
 
 // Multi-page build: un solo proyecto Vite, múltiples apps en /apps.
-// Mantiene los HTML legacy (por ahora) y permite migración incremental a TS modules.
+// Los HTML monolíticos originales viven en /legacy (accesibles en dev, fuera del build).
 const R = (p: string) => path.resolve(__dirname, p);
 
 export default defineConfig({

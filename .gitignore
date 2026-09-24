@@ -6,3 +6,7 @@ dist-ssr/
 eterlab.zip
 *.suo
 *.sw?
+
+# Basura de Windows (redirecciones a $null desde PowerShell/cmd)
+$null
+Thumbs.db
