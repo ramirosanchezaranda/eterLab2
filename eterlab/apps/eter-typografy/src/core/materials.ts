@@ -55,23 +55,38 @@ export function makeLiquidGlassMaterial(): THREE.MeshPhysicalMaterial {
 
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = { value: 0 };
-    shader.uniforms.uLiquidEnabled = { value: appState.liquid.enabled };
+    shader.uniforms.uLiquidEnabled = { value: appState.liquid.enabled ? 1 : 0 };
     shader.uniforms.uLiquidDist = { value: appState.liquid.distortion };
     shader.uniforms.uLiquidScale = { value: appState.liquid.scale };
     shader.uniforms.uLiquidSpeed = { value: appState.liquid.speed };
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <normal_fragment_maps>",
-      `
+    // vUv solo existe si el material tiene textura: usamos un varying propio.
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec2 vLiquidUv;")
+      .replace("#include <uv_vertex>", "#include <uv_vertex>\nvLiquidUv = uv;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+      uniform float uTime;
+      uniform float uLiquidEnabled;
+      uniform float uLiquidDist;
+      uniform float uLiquidScale;
+      uniform float uLiquidSpeed;
+      varying vec2 vLiquidUv;`,
+      )
+      .replace(
+        "#include <normal_fragment_maps>",
+        `
       #include <normal_fragment_maps>
       if(uLiquidEnabled > 0.5){
-        vec2 uv = vUv * uLiquidScale;
+        vec2 uv = vLiquidUv * uLiquidScale;
         float t = uTime * uLiquidSpeed;
         float n = sin(uv.x*2.2 + t) * cos(uv.y*2.0 - t*1.1);
         float n2 = sin((uv.x+uv.y)*1.7 - t*0.9);
         float amt = (n*0.6 + n2*0.4) * uLiquidDist;
         normal = normalize(normal + vec3(amt, -amt, amt*0.6));
       }`,
-    );
+      );
     m.userData._shader = shader;
   };
   m.needsUpdate = true;
@@ -84,7 +99,7 @@ export function updateLiquidUniforms(scene: THREE.Scene, t: number): void {
       const sh = n.material?.userData?._shader;
       if (sh) {
         sh.uniforms.uTime.value = t;
-        sh.uniforms.uLiquidEnabled.value = appState.liquid.enabled;
+        sh.uniforms.uLiquidEnabled.value = appState.liquid.enabled ? 1 : 0;
         sh.uniforms.uLiquidDist.value = appState.liquid.distortion;
         sh.uniforms.uLiquidScale.value = appState.liquid.scale;
         sh.uniforms.uLiquidSpeed.value = appState.liquid.speed;
