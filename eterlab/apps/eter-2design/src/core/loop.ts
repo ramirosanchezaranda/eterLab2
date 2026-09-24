@@ -1,17 +1,14 @@
-// @ts-nocheck — TODO: remove (needs Three.js type guards)
 // eter-2design — Render loop (setTogglesAndParams + frame)
 // ---------------------------------------------------------
 
 import { state } from "../state/defaults";
 import { canvas, fpsEl, statusEl } from "../ui/dom";
-import { lastW, lastH, resetResizeCache } from "../ui/buttons";
 import {
   gl,
   bindQuad,
   set1f,
   U,
   progFX,
-  progBlit,
   progBloomExtract,
   progDown2x,
   progKawase,
@@ -25,7 +22,6 @@ import {
   uMouseFX,
   uImgAspectFX,
   uViewAspectFX,
-  uTexBlit,
   uBloomSrc,
   uBloomRes,
   uBloomThr,
@@ -73,12 +69,11 @@ import {
   allocBloomTargets,
   clearHistory,
   swapPing,
-  swapFinal,
   swapTaa,
   resetHistoryClearFlag,
 } from "../core/textures";
 
-// ---- Resize cache (synced from buttons module) ----
+// ---- Resize cache ----
 let _lastW = 0;
 let _lastH = 0;
 
@@ -507,8 +502,3 @@ export function startLoop() {
   resize();
   requestAnimationFrame(frame);
 }
-
-// Reset resize cache on window resize (also wired in buttons.ts)
-window.addEventListener("resize", () => {
-  _lastW = _lastH = 0;
-});

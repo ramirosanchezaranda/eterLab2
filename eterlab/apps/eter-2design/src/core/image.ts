@@ -1,4 +1,3 @@
-// @ts-nocheck — TODO: remove (needs Three.js type guards)
 // eter-2design — EXIF orientation, image decode, upload, placeholder
 // -------------------------------------------------------------------
 
@@ -109,7 +108,7 @@ export async function bitmapFromFile(file: File) {
       try {
         bmp.close();
       } catch (_e) {}
-    if (window.createImageBitmap) {
+    if (typeof createImageBitmap === "function") {
       try {
         bmp = await createImageBitmap(c);
       } catch (_e) {

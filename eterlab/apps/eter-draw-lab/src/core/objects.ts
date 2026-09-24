@@ -1,21 +1,21 @@
-// @ts-nocheck — TODO: remove (needs Three.js type guards)
 // eter-draw-lab — selection, layers, picking, tool mode, primitives, GLB import, scene graph
 
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { disposeObject3D } from "@shared/three/dispose";
 import { canvas, overlay, selName, layersEl, toolModePill, fileGlb } from "../ui/dom";
 import { scene, camera, orbit, transform } from "./scene";
 import { matRobotClean } from "./materials";
 
 // ── Callback injection (set from main.ts) ─────────
 let _refreshAllUI = () => {};
-export function setRefreshAllUI(fn) {
+export function setRefreshAllUI(fn: () => void) {
   _refreshAllUI = fn;
 }
 
 // ── Selection state ───────────────────────────────
-export let selected = null;
-export let soloTarget = null;
+export let selected: THREE.Object3D | null = null;
+export let soloTarget: THREE.Object3D | null = null;
 
 const raycaster = new THREE.Raycaster();
 const mouse = new THREE.Vector2();
@@ -24,8 +24,8 @@ export function getSelectableRoots() {
   return scene.children.filter((o) => o.userData?._rootSelectable);
 }
 
-function isInTransformGizmo(object) {
-  let o = object;
+function isInTransformGizmo(object: THREE.Object3D): boolean {
+  let o: THREE.Object3D | null = object;
   while (o) {
     if (o === transform.getHelper()) return true;
     o = o.parent;
@@ -33,7 +33,7 @@ function isInTransformGizmo(object) {
   return false;
 }
 
-export function setSelected(obj) {
+export function setSelected(obj: THREE.Object3D | null) {
   selected = obj;
   transform.detach();
   if (obj && !obj.userData?.locked) transform.attach(obj);
@@ -113,18 +113,19 @@ export function refreshLayers() {
 }
 
 // ── Tool mode ─────────────────────────────────────
-export let toolMode = "select"; // select | draw | edit
+export type ToolMode = "select" | "draw" | "edit";
+export let toolMode: ToolMode = "select";
 
 let _clearOverlay = () => {};
 let _drawOverlayAll = () => {};
 let _resetDragPoint = () => {};
-export function setDrawCallbacks(clearFn, drawFn, resetFn) {
+export function setDrawCallbacks(clearFn: () => void, drawFn: () => void, resetFn: () => void) {
   _clearOverlay = clearFn;
   _drawOverlayAll = drawFn;
   _resetDragPoint = resetFn;
 }
 
-export function setToolMode(mode) {
+export function setToolMode(mode: ToolMode) {
   toolMode = mode;
   toolModePill.textContent = "mode: " + mode;
   overlay.style.pointerEvents = mode === "draw" || mode === "edit" ? "auto" : "none";
@@ -136,7 +137,7 @@ export function setToolMode(mode) {
 }
 
 // ── Picking ───────────────────────────────────────
-function onPickPointerDown(e) {
+function onPickPointerDown(e: PointerEvent) {
   if (toolMode !== "select") return;
   if (transform.dragging) return;
 
@@ -147,7 +148,7 @@ function onPickPointerDown(e) {
 
   const hits = raycaster.intersectObjects(scene.children, true).filter((h) => {
     const o = h.object;
-    return o && o.isMesh && !o.userData?._neverSelect && !isInTransformGizmo(o);
+    return (o as THREE.Mesh).isMesh && !o.userData?._neverSelect && !isInTransformGizmo(o);
   });
 
   if (hits.length) {
@@ -163,7 +164,15 @@ function onPickPointerDown(e) {
 canvas.addEventListener("pointerdown", onPickPointerDown);
 
 // ── Keyboard ──────────────────────────────────────
+function isTyping(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+  );
+}
+
 window.addEventListener("keydown", (e) => {
+  if (isTyping(e.target)) return;
   if (e.key === "w" || e.key === "W") transform.setMode("translate");
   if (e.key === "e" || e.key === "E") transform.setMode("rotate");
   if (e.key === "r" || e.key === "R") transform.setMode("scale");
@@ -176,6 +185,7 @@ export function deleteSelected() {
   if (!selected) return;
   transform.detach();
   scene.remove(selected);
+  disposeObject3D(selected);
   selected = null;
   selName.textContent = "—";
   _refreshAllUI();
@@ -183,7 +193,7 @@ export function deleteSelected() {
 }
 
 // ── Add mesh helper ───────────────────────────────
-export function addMesh(mesh) {
+export function addMesh<T extends THREE.Object3D>(mesh: T): T {
   mesh.userData._rootSelectable = true;
   mesh.userData.visible = true;
   mesh.userData.locked = false;
@@ -262,11 +272,11 @@ fileGlb.addEventListener("change", () => {
       root.userData._kind = "glb";
 
       root.traverse((n) => {
-        if (n.isMesh) {
-          n.castShadow = true;
-          n.receiveShadow = false;
-          n.material = matRobotClean();
-        }
+        if (!(n as THREE.Mesh).isMesh) return;
+        const mesh = n as THREE.Mesh;
+        mesh.castShadow = true;
+        mesh.receiveShadow = false;
+        mesh.material = matRobotClean();
       });
 
       scene.add(root);
@@ -301,7 +311,10 @@ export function frameSelected() {
 export function clearSelectableObjects() {
   transform.detach();
   const roots = getSelectableRoots();
-  for (const o of roots) scene.remove(o);
+  for (const o of roots) {
+    scene.remove(o);
+    disposeObject3D(o);
+  }
   selected = null;
   selName.textContent = "—";
   refreshLayers();

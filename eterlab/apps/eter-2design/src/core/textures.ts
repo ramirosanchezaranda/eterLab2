@@ -1,16 +1,22 @@
-// @ts-nocheck — TODO: remove (needs Three.js type guards)
 // eter-2design — Texture / FBO creation, bloom chain, resize helpers
 // -------------------------------------------------------------------
 
-import { gl, MAX_RT } from "./renderer";
+import { gl } from "./renderer";
 import { canvas } from "../ui/dom";
 
+// createTexture devuelve null solo con el contexto WebGL perdido: sin él no hay app que renderizar.
+function createTexture(): WebGLTexture {
+  const tex = gl.createTexture();
+  if (!tex) throw new Error("WebGL: no se pudo crear la textura (contexto perdido)");
+  return tex;
+}
+
 // ---- Source image texture ----
-export const texSrc = gl.createTexture();
+export const texSrc = createTexture();
 
 // ---- Ping-pong textures ----
-export const texPing = gl.createTexture();
-export const texPong = gl.createTexture();
+export const texPing = createTexture();
+export const texPong = createTexture();
 export let pingIsA = true;
 export let requestHistoryClear = false;
 
@@ -22,20 +28,20 @@ export const fbo = gl.createFramebuffer();
 
 // ---- Bloom mip chain (A=downsample/extract, B=blurred) ----
 export const BLOOM_MIPS = 5;
-export const bloomA = Array.from({ length: BLOOM_MIPS }, () => gl.createTexture());
-export const bloomB = Array.from({ length: BLOOM_MIPS }, () => gl.createTexture());
+export const bloomA = Array.from({ length: BLOOM_MIPS }, () => createTexture());
+export const bloomB = Array.from({ length: BLOOM_MIPS }, () => createTexture());
 export const bloomSizes = Array.from({ length: BLOOM_MIPS }, () => ({ w: 1, h: 1 }));
 export const fboBloom = gl.createFramebuffer();
 
 // ---- Final output ping-pong for TAA / present ----
-export const texFinalA = gl.createTexture();
-export const texFinalB = gl.createTexture();
+export const texFinalA = createTexture();
+export const texFinalB = createTexture();
 export const fboFinal = gl.createFramebuffer();
 export let finalIsA = true;
 
 // ---- TAA history ping-pong ----
-export const texTaaA = gl.createTexture();
-export const texTaaB = gl.createTexture();
+export const texTaaA = createTexture();
+export const texTaaB = createTexture();
 export let taaIsA = true;
 
 // ---- Source image metadata ----

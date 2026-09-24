@@ -1,7 +1,7 @@
-// @ts-nocheck — TODO: remove (needs Three.js type guards)
 // eter-draw-lab — preset system (serialize / deserialize / save / load / import / export)
 
 import * as THREE from "three";
+import { context2d } from "@shared/dom/canvas";
 import { canvas, bgColorEl, presetListEl } from "../ui/dom";
 import {
   scene,
@@ -16,33 +16,70 @@ import {
   amb,
   shadowCatcherMat,
 } from "./scene";
-import {
-  selected,
-  getSelectableRoots,
-  setSelected,
-  refreshLayers,
-  clearSelectableObjects,
-} from "./objects";
+import { getSelectableRoots, setSelected, refreshLayers, clearSelectableObjects } from "./objects";
 import {
   matRobotClean,
-  matGlass,
-  matChrome,
   firstPhysicalMaterial,
   getMaterialSnapshot,
   applyMaterialSnapshot,
+  type MaterialSnapshot,
 } from "./materials";
-import { draw, getSmoothedOverlayPoints, makeExtrudeMeshFromOverlayPoints } from "./draw";
+import {
+  draw,
+  getSmoothedOverlayPoints,
+  makeExtrudeMeshFromOverlayPoints,
+  type OverlayPoint,
+} from "./draw";
+
+type Vec3Tuple = [number, number, number];
+
+// Parámetros de trazo guardados en userData._draw de cada malla dibujada.
+type DrawSnapshot = Pick<
+  typeof draw,
+  | "closed"
+  | "smoothEnabled"
+  | "smoothTension"
+  | "smoothSamples"
+  | "depth"
+  | "bevel"
+  | "bevelSegments"
+  | "steps"
+> & { points: OverlayPoint[] };
+
+interface SerializedObject {
+  kind: string;
+  name: string;
+  position: Vec3Tuple;
+  rotation: Vec3Tuple;
+  scale: Vec3Tuple;
+  visible: boolean;
+  locked: boolean;
+  material: MaterialSnapshot | null;
+  draw?: Partial<DrawSnapshot> | null;
+  note?: string;
+}
+
+type SceneData = ReturnType<typeof serializeScene>;
+
+interface Preset {
+  id: string;
+  name: string;
+  thumb?: string;
+  data: SceneData;
+  createdAt: number;
+  updatedAt: number;
+}
 
 // ── Callback injection (set from main.ts) ─────────
 let _refreshAllUI = () => {};
-export function setPresetsRefreshAllUI(fn) {
+export function setPresetsRefreshAllUI(fn: () => void) {
   _refreshAllUI = fn;
 }
 
 // ── localStorage ──────────────────────────────────
 const PRESET_KEY = "eter_studio_presets_v2";
 
-function loadPresets() {
+function loadPresets(): Preset[] {
   try {
     const raw = localStorage.getItem(PRESET_KEY);
     if (!raw) return [];
@@ -53,7 +90,7 @@ function loadPresets() {
   }
 }
 
-function savePresets(list) {
+function savePresets(list: Preset[]) {
   localStorage.setItem(PRESET_KEY, JSON.stringify(list));
 }
 
@@ -62,14 +99,14 @@ function nanoid() {
 }
 
 // ── Serialize / Deserialize ───────────────────────
-function serializeObject(root) {
-  const kind = root.userData?._kind || "unknown";
-  const base = {
+function serializeObject(root: THREE.Object3D): SerializedObject {
+  const kind: string = root.userData?._kind || "unknown";
+  const base: SerializedObject = {
     kind,
     name: root.name || kind,
-    position: root.position.toArray(),
+    position: root.position.toArray() as Vec3Tuple,
     rotation: [root.rotation.x, root.rotation.y, root.rotation.z],
-    scale: root.scale.toArray(),
+    scale: root.scale.toArray() as Vec3Tuple,
     visible: root.visible,
     locked: !!root.userData.locked,
     material: getMaterialSnapshot(firstPhysicalMaterial(root)),
@@ -80,9 +117,9 @@ function serializeObject(root) {
   return base;
 }
 
-function deserializeObject(data) {
+function deserializeObject(data: Partial<SerializedObject>): THREE.Mesh | null {
   const kind = data.kind;
-  let obj = null;
+  let obj: THREE.Mesh | null = null;
 
   if (kind === "sphere")
     obj = new THREE.Mesh(new THREE.SphereGeometry(0.55, 96, 96), matRobotClean());
@@ -120,7 +157,7 @@ function deserializeObject(data) {
 
   if (!obj) return null;
 
-  obj.name = data.name || kind;
+  obj.name = data.name || kind || "Object";
   obj.position.fromArray(data.position || [0, 0, 0]);
   if (data.rotation) obj.rotation.set(data.rotation[0], data.rotation[1], data.rotation[2]);
   obj.scale.fromArray(data.scale || [1, 1, 1]);
@@ -165,7 +202,7 @@ export function serializeScene() {
   };
 }
 
-export function applySceneData(data) {
+export function applySceneData(data: Partial<SceneData> | null | undefined) {
   if (!data || !Array.isArray(data.objects)) return;
   clearSelectableObjects();
 
@@ -197,7 +234,7 @@ export function applySceneData(data) {
   }
 
   // objects
-  const created = [];
+  const created: THREE.Object3D[] = [];
   for (const od of data.objects) {
     if (od.kind === "glb") continue; // can't reload without file
     const obj = deserializeObject(od);
@@ -227,8 +264,7 @@ function makeThumbnailDataURL() {
   const tmp = document.createElement("canvas");
   tmp.width = tw;
   tmp.height = th;
-  const ctx = tmp.getContext("2d");
-  ctx.drawImage(canvas, 0, 0, tw, th);
+  context2d(tmp).drawImage(canvas, 0, 0, tw, th);
   return tmp.toDataURL("image/jpeg", 0.85);
 }
 
@@ -336,11 +372,11 @@ export function exportPresetJSON() {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-export function importPresetJSON(file) {
+export function importPresetJSON(file: File) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const data = JSON.parse(reader.result);
+      const data = JSON.parse(reader.result as string) as SceneData;
       const list = loadPresets();
       list.push({
         id: nanoid(),

@@ -1,4 +1,3 @@
-// @ts-nocheck — TODO: remove (needs Three.js type guards)
 // eter-2design — Button handlers, recording, export, image input, pins, device
 // ------------------------------------------------------------------------------
 
@@ -30,14 +29,6 @@ import { uploadImageToTexture } from "../core/image";
 import { setRequestHistoryClear } from "../core/textures";
 import { gl } from "../core/renderer";
 
-// ---- Resize cache (shared) ----
-export let lastW = 0;
-export let lastH = 0;
-export function resetResizeCache() {
-  lastW = 0;
-  lastH = 0;
-}
-
 // ---- Preset helper with UI callbacks ----
 function doApplyPreset(name: PresetName) {
   applyPreset(name, {
@@ -59,7 +50,6 @@ function resetAll() {
   renderSliders();
   setRequestHistoryClear(true);
   if (btnPlay) btnPlay.textContent = "⏸ Pause";
-  lastW = lastH = 0; // force resize
 }
 
 // ---- Recording (MediaRecorder) ----
@@ -438,10 +428,6 @@ export function bindButtons() {
       e.preventDefault();
       copyCanvasToClipboard();
     }
-  });
-
-  window.addEventListener("resize", () => {
-    lastW = lastH = 0;
   });
 
   // Set initial view

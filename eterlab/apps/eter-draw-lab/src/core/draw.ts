@@ -1,16 +1,21 @@
-// @ts-nocheck — TODO: remove (needs Three.js type guards)
 // eter-draw-lab — draw/edit overlay, CatmullRom smooth, extrude → 3D
 
 import * as THREE from "three";
+import { context2d } from "@shared/dom/canvas";
 import { overlay } from "../ui/dom";
 import { toolMode, setToolMode, addMesh } from "./objects";
 import { matRobotClean } from "./materials";
 
-const octx = overlay.getContext("2d");
+const octx = context2d(overlay);
+
+export interface OverlayPoint {
+  x: number;
+  y: number;
+}
 
 // ── Draw state ────────────────────────────────────
 export const draw = {
-  points: [],
+  points: [] as OverlayPoint[],
   closed: true,
   depth: 0.35,
   bevel: 0.06,
@@ -94,13 +99,13 @@ export function drawOverlayAll() {
   octx.restore();
 }
 
-function overlayPointFromEvent(e) {
+function overlayPointFromEvent(e: PointerEvent): OverlayPoint {
   const rect = overlay.getBoundingClientRect();
   const dpr = window.devicePixelRatio || 1;
   return { x: (e.clientX - rect.left) * dpr, y: (e.clientY - rect.top) * dpr };
 }
 
-function pickPointIndex(x, y) {
+function pickPointIndex(x: number, y: number): number {
   const dpr = window.devicePixelRatio || 1;
   const r = draw.editPointRadius * dpr;
   const r2 = r * r;
@@ -184,13 +189,13 @@ overlay.addEventListener("pointerup", (e) => {
 });
 
 // ── Smooth (CatmullRom) ──────────────────────────
-export function getSmoothedOverlayPoints() {
+export function getSmoothedOverlayPoints(): OverlayPoint[] {
   if (!draw.smoothEnabled || draw.points.length < 4) return draw.points.slice();
 
   const pts = draw.points.map((p) => new THREE.Vector3(p.x, p.y, 0));
   const curve = new THREE.CatmullRomCurve3(pts, !!draw.closed, "centripetal", draw.smoothTension);
   const n = Math.max(40, Math.round(draw.smoothSamples));
-  const out = [];
+  const out: OverlayPoint[] = [];
   for (let i = 0; i < n; i++) {
     const t = i / (n - 1);
     const v = curve.getPoint(t);
@@ -200,7 +205,7 @@ export function getSmoothedOverlayPoints() {
 }
 
 // ── Extrude — overlay → 3D mesh ──────────────────
-export function makeExtrudeMeshFromOverlayPoints(overlayPts) {
+export function makeExtrudeMeshFromOverlayPoints(overlayPts: OverlayPoint[]): THREE.Mesh {
   if (overlayPts.length < 10) throw new Error("Forma demasiado chica.");
 
   const w = overlay.width;
@@ -265,6 +270,6 @@ export function create3DFromCurrentStroke() {
     drawOverlayAll();
   } catch (err) {
     console.error(err);
-    alert(err?.message || "No se pudo crear la malla.");
+    alert(err instanceof Error ? err.message : "No se pudo crear la malla.");
   }
 }
