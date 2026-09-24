@@ -38,7 +38,7 @@ camera.position.set(2.6, 1.6, 3.3);
 
 // ── Environment ───────────────────────────────────
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 // ── Lights (studio 3-point + ambient) ─────────────
 export const key = new THREE.DirectionalLight(0xffffff, 2.0);
@@ -86,7 +86,7 @@ export const orbit = new OrbitControls(camera, canvas);
 orbit.enableDamping = true;
 
 export const transform = new TransformControls(camera, canvas);
-scene.add(transform);
+scene.add(transform.getHelper());
 transform.addEventListener("dragging-changed", (e) => (orbit.enabled = !e.value));
 
 // ── Post-processing ───────────────────────────────

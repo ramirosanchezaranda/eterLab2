@@ -225,7 +225,7 @@ export function refreshLayers(): void {
 function isInTransformGizmo(object: THREE.Object3D): boolean {
   let o: THREE.Object3D | null = object;
   while (o) {
-    if ((o as unknown) === transform) return true;
+    if (o === transform.getHelper()) return true;
     o = o.parent;
   }
   return false;

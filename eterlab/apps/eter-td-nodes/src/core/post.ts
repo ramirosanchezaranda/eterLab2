@@ -126,11 +126,12 @@ const bloomExtractPass = makePass(
   uniform float uKnee;
   uniform float uIntensity;
 
-  float luminance(vec3 c){ return dot(c, vec3(0.2126,0.7152,0.0722)); }
+  // three >= r16x ya inyecta luminance() en ShaderMaterial: nombre propio para evitar colisión.
+  float lumaRec709(vec3 c){ return dot(c, vec3(0.2126,0.7152,0.0722)); }
 
   void main(){
     vec3 c = texture2D(tInput, vUv).rgb;
-    float l = luminance(c);
+    float l = lumaRec709(c);
     float knee = max(uThreshold * uKnee, 1e-5);
     float x = max(l - uThreshold, 0.0);
     float soft = clamp(x / knee, 0.0, 1.0);

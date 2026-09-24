@@ -27,7 +27,7 @@ export function getSelectableRoots() {
 function isInTransformGizmo(object) {
   let o = object;
   while (o) {
-    if (o === transform) return true;
+    if (o === transform.getHelper()) return true;
     o = o.parent;
   }
   return false;

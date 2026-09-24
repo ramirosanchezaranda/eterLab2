@@ -33,13 +33,9 @@ export function initControls(
   }
 
   // Agregar gizmo a la escena
-  if ((transform as any)._gizmo && (transform as any)._gizmo instanceof THREE.Object3D) {
-    markNeverSelectRecursive((transform as any)._gizmo as THREE.Object3D);
-    scene.add((transform as any)._gizmo);
-  } else {
-    markNeverSelectRecursive(transform as unknown as THREE.Object3D);
-    scene.add(transform as unknown as THREE.Object3D);
-  }
+  const gizmoHelper = transform.getHelper();
+  markNeverSelectRecursive(gizmoHelper);
+  scene.add(gizmoHelper);
 
   // Bloquear orbit mientras se arrastra el gizmo
   transform.addEventListener("dragging-changed", (e: any) => {

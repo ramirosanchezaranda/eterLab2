@@ -52,7 +52,7 @@ export const orbit = new OrbitControls(camera, canvas);
 orbit.enableDamping = true;
 
 export const transform = new TransformControls(camera, canvas);
-(scene as unknown as THREE.Object3D).add(transform as unknown as THREE.Object3D);
+scene.add(transform.getHelper());
 transform.addEventListener("dragging-changed", (e) => {
   orbit.enabled = !e.value;
 });

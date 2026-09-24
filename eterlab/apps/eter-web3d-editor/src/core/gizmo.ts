@@ -25,8 +25,8 @@ export function createGizmo(config: GizmoConfig): TransformControls {
   // Marcar como no seleccionable recursivamente
   markGizmoAsNonSelectable(gizmo);
 
-  // Agregar a la escena (cast necesario por tipos de Three.js)
-  scene.add(gizmo as unknown as THREE.Object3D);
+  // Agregar a la escena
+  scene.add(gizmo.getHelper());
 
   // "Spline feel": mientras arrastrás, orbit OFF
   if (orbit) {
@@ -147,13 +147,7 @@ function markGizmoAsNonSelectable(gizmo: TransformControls): void {
     obj.children?.forEach(markRecursive);
   };
 
-  // Marcar el propio TransformControls
-  markRecursive(gizmo as unknown as THREE.Object3D);
-
-  // Marcar el gizmo interno si existe
-  if ((gizmo as any)._gizmo) {
-    markRecursive((gizmo as any)._gizmo);
-  }
+  markRecursive(gizmo.getHelper());
 }
 
 /**
@@ -164,7 +158,7 @@ export function isPartOfGizmo(obj: THREE.Object3D | null, gizmo: TransformContro
 
   let current: THREE.Object3D | null = obj;
   while (current) {
-    if (current === (gizmo as unknown as THREE.Object3D)) return true;
+    if (current === gizmo.getHelper()) return true;
     if (current.userData?._isGizmo) return true;
     current = current.parent;
   }

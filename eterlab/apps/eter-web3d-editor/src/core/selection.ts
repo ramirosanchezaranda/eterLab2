@@ -31,12 +31,13 @@ export function setSelected(obj: THREE.Object3D | null, scene: THREE.Scene) {
   refreshLayers(scene);
 }
 
-// Excluir todo lo que sea parte del TransformControls (sin getHelper)
+// Excluir todo lo que sea parte del TransformControls
 export function isInTransformGizmo(object: THREE.Object3D | null): boolean {
   if (!object) return false;
+  const helper = transform.getHelper();
   let o: THREE.Object3D | null = object;
   while (o) {
-    if (o === (transform as unknown as THREE.Object3D)) return true;
+    if (o === helper) return true;
     o = o.parent;
   }
   return false;

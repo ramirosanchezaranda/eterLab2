@@ -26,9 +26,10 @@ function getSelectableRoots() {
 }
 
 function isInTransformGizmo(object: THREE.Object3D): boolean {
+  const helper = transform.getHelper();
   let o: THREE.Object3D | null = object;
   while (o) {
-    if (o === (transform as unknown as THREE.Object3D)) return true;
+    if (o === helper) return true;
     o = o.parent;
   }
   return false;

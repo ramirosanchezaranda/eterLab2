@@ -32,8 +32,7 @@ orbit.enableDamping = true;
 orbit.dampingFactor = 0.06;
 
 export const transform = new TransformControls(camera, canvas);
-transform.visible = true;
-scene.add(transform);
+scene.add(transform.getHelper());
 transform.addEventListener("dragging-changed", (e) => {
   orbit.enabled = !e.value;
 });
@@ -46,7 +45,7 @@ const ambL = new THREE.AmbientLight(0xffffff, 0.15);
 scene.add(keyL, fillL, ambL);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(renderer), 0.04).texture;
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
 export const raycaster = new THREE.Raycaster();
 export const mouseNDC = new THREE.Vector2();
