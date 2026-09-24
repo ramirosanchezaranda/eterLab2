@@ -1,9 +1,3 @@
-// ARCHIVO CORREGIDO: apps/eter-web3d-editor/src/core/camera.ts
-// Cambios:
-// 1. Renombrada función frameSelected a frameObject para evitar conflicto
-//    con la función del mismo nombre en selection.ts
-// 2. Añadido export de frameSelected como alias para compatibilidad
-
 import * as THREE from "three";
 import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
 

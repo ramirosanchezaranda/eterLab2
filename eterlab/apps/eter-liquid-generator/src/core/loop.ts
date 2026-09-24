@@ -1,5 +1,6 @@
 // ── Resize + render loop ──
 
+import { observeSize } from "@shared/dom/observe-size";
 import { Clock } from "three";
 import { params } from "../state/params";
 import { canvas, overlay, statusText } from "../ui/dom";
@@ -31,7 +32,7 @@ function resize(): void {
   needsResize = false;
 }
 
-window.addEventListener("resize", requestResize);
+observeSize(canvas, requestResize);
 requestResize();
 
 // ── Clock ──

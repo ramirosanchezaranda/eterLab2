@@ -1,11 +1,9 @@
-// ARCHIVO CORREGIDO: apps/eter-web3d-editor/src/state/presets.ts
-// Cambios:
-// 1. Prefijados parámetros no usados con _ en initPresetHandlers
-
 /**
  * Helpers de presets (globales y por objeto)
  * Serializa y aplica presets usando localStorage
  */
+
+import { disposeObject3D } from "@shared/three/dispose";
 
 export function getStore(key: string): any {
   try {
@@ -132,16 +130,7 @@ export function clearSceneObjects(
   for (const o of roots) {
     transform.detach();
     scene.remove(o);
-    o.traverse?.((n: any) => {
-      if (n.isMesh) {
-        n.geometry?.dispose?.();
-        if (Array.isArray(n.material))
-          n.material.forEach((mm: any) => {
-            mm?.dispose?.();
-          });
-        else n.material?.dispose?.();
-      }
-    });
+    disposeObject3D(o);
   }
   // selected, soloTarget deben ser gestionados en el estado global
   selName.textContent = "—";

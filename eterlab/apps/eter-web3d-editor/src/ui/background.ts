@@ -1,7 +1,3 @@
-// ARCHIVO CORREGIDO: apps/eter-web3d-editor/src/ui/background.ts
-// Cambios:
-// 1. Prefijado parámetro _renderer no usado en initBGHandlers
-
 import * as THREE from "three";
 import { addSlider } from "./addSlider";
 import { slidersBG, bgColorEl, accentColorEl } from "./dom";

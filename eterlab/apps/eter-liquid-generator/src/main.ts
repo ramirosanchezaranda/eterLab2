@@ -8,7 +8,7 @@ import { refreshUniformsFromParams } from "./core/renderer";
 import { loop } from "./core/loop";
 import { renderShapeSliders, renderPinSliders, renderRenderSliders } from "./ui/sliders";
 import { setupControls } from "./ui/controls";
-import { initSidebarToggle } from "./utils/sidebar-toggle";
+import { initSidebarToggle } from "@shared/ui/sidebar-toggle";
 
 // ── Callback: cuando cambia selección/pins → refrescar sliders ──
 setOnPinChange(() => {

@@ -19,7 +19,8 @@ import { updateLiquidUniforms } from "./core/materials";
 import { composer, grainPass, resizePost } from "./core/post";
 import { scene, camera, renderer, orbit } from "./core/scene";
 import { appState } from "./state/app";
-import { initSidebarToggle } from "./utils/sidebar-toggle";
+import { observeSize } from "@shared/dom/observe-size";
+import { initSidebarToggle } from "@shared/ui/sidebar-toggle";
 
 setOnSelectionChange(() => {
   refreshMaterialUI();
@@ -47,7 +48,7 @@ function resize(): void {
   resizePost(w, h);
   statusText.textContent = `WebGL: OK | ${w}×${h}`;
 }
-window.addEventListener("resize", resize);
+observeSize(canvas, resize);
 resize();
 
 const clock = new Clock();

@@ -37,7 +37,7 @@ import { bindButtons } from "./ui/buttons";
 import { startLoop, resize } from "./core/loop";
 
 // 8) Sidebar toggle
-import { initSidebarToggle } from "./utils/sidebar-toggle";
+import { initSidebarToggle } from "@shared/ui/sidebar-toggle";
 
 // ---- Wire resize callback to image module (breaks circular dep) ----
 setResizeCallback(resize);

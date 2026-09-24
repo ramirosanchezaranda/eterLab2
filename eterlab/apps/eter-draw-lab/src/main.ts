@@ -20,7 +20,7 @@ import { bindButtons } from "./ui/buttons";
 import { startLoop } from "./core/loop";
 
 // ── Sidebar toggle ──────────────────────────────────
-import { initSidebarToggle } from "./utils/sidebar-toggle";
+import { initSidebarToggle } from "@shared/ui/sidebar-toggle";
 
 // Inject refreshAllUI callback into modules that need it
 setRefreshAllUI(refreshAllUI);

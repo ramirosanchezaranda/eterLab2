@@ -1,10 +1,5 @@
-// ARCHIVO CORREGIDO: apps/eter-web3d-editor/src/core/selection.ts
-// Cambios:
-// 1. Añadido tipo explícito al parámetro h en filter (línea ~61)
-// 2. Prefijados parámetros no usados con _ en handleSelectionShortcuts
-// 3. Eliminada función duplicada frameSelected (usar la de camera.ts)
-
 import * as THREE from "three";
+import { disposeObject3D } from "@shared/three/dispose";
 import { transform } from "./input";
 import { refreshLayers } from "../ui/layers";
 import { selName } from "../ui/dom";
@@ -119,16 +114,7 @@ export function deleteSelected(scene: THREE.Scene) {
   transform.detach();
   scene.remove(selected);
 
-  selected.traverse?.((n: any) => {
-    if (n.isMesh) {
-      n.geometry?.dispose?.();
-      if (Array.isArray(n.material))
-        n.material.forEach((m: any) => {
-          m?.dispose?.();
-        });
-      else n.material?.dispose?.();
-    }
-  });
+  disposeObject3D(selected);
 
   selected = null;
   selName.textContent = "—";

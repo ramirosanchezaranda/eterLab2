@@ -1,7 +1,3 @@
-// ARCHIVO CORREGIDO: apps/eter-web3d-editor/src/ui/refresh.ts
-// Cambios:
-// 1. Prefijados parámetros no usados con _ en initUISliders
-
 /**
  * Refresco maestro de UI.
  * Sincroniza todos los paneles y sliders con el estado actual.

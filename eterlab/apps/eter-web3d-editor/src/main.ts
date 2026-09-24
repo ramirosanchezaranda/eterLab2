@@ -191,6 +191,8 @@ import {
   clearSceneObjects,
 } from "./state/presets";
 import { firstPhysicalMaterial } from "./ui/addSlider";
+import { initCollapsibleSections } from "./ui/sections";
+import { initSidebarToggle } from "@shared/ui/sidebar-toggle";
 
 // ========================================
 // INICIO - CALIDAD LOW POR DEFECTO
@@ -1471,6 +1473,8 @@ resize();
 // UI SLIDERS
 // ========================================
 
+initSidebarToggle();
+initCollapsibleSections();
 refreshMaterialUI();
 refreshDeformUI();
 refreshPostUI();

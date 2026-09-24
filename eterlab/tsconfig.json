@@ -12,6 +12,9 @@
     "allowImportingTsExtensions": true,
     "moduleDetection": "force",
     "noEmit": true,
+    "paths": {
+      "@shared/*": ["./shared/*"]
+    },
 
     /* Linting - relaxed for development */
     "strict": true,
@@ -19,5 +22,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["apps"]
+  "include": ["apps", "shared"]
 }

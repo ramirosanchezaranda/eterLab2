@@ -12,8 +12,9 @@ import {
   setupSelectionPicking,
   addSphere,
 } from "./core/objects";
-import { matColorEl, emColorEl } from "./ui/dom";
-import { initSidebarToggle } from "./utils/sidebar-toggle";
+import { canvas, matColorEl, emColorEl } from "./ui/dom";
+import { observeSize } from "@shared/dom/observe-size";
+import { initSidebarToggle } from "@shared/ui/sidebar-toggle";
 
 setOnResize(() => resize());
 setOnSelectionChange(() => refreshMaterialUI());
@@ -34,6 +35,6 @@ addSphere(matColorEl.value, emColorEl.value);
 // Sidebar toggle
 initSidebarToggle();
 
-window.addEventListener("resize", () => resize());
+observeSize(canvas, resize);
 resize();
 loop();

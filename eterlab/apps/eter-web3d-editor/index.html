@@ -395,29 +395,5 @@
 		</main>
 	</div>
 	<script type="module" src="./src/main.ts"></script>
-	<script>
-		// Collapsible sections
-		document.querySelectorAll('.section-header').forEach(header => {
-			header.addEventListener('click', () => {
-				const section = header.dataset.section;
-				const content = header.nextElementSibling;
-				const arrow = header.querySelector('.layer-expand');
-				if (content.classList.contains('collapsed')) {
-					content.classList.remove('collapsed');
-					arrow.textContent = '▼';
-				} else {
-					content.classList.add('collapsed');
-					arrow.textContent = '▶';
-				}
-			});
-		});
-		// Left panel toggle
-		document.getElementById('leftToggle').addEventListener('click', () => {
-			const app = document.querySelector('.app');
-			const btn = document.getElementById('leftToggle');
-			app.classList.toggle('left-collapsed');
-			btn.textContent = app.classList.contains('left-collapsed') ? '▶' : '◀';
-		});
-	</script>
 </body>
 </html>

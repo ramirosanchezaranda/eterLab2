@@ -8,6 +8,11 @@ const R = (p: string) => path.resolve(__dirname, p);
 export default defineConfig({
   root: R('.'),
   publicDir: R('public'),
+  resolve: {
+    alias: {
+      '@shared': R('shared'),
+    },
+  },
   build: {
     outDir: R('dist'),
     emptyOutDir: true,

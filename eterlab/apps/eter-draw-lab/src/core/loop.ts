@@ -1,5 +1,6 @@
 // eter-draw-lab — resize handler + render loop
 
+import { observeSize } from "@shared/dom/observe-size";
 import { canvas, overlay, statusText } from "../ui/dom";
 import { renderer, camera, composer, fxaaPass, orbit } from "./scene";
 import { resizeOverlay, drawOverlayAll } from "./draw";
@@ -31,7 +32,7 @@ function frame() {
 }
 
 export function startLoop() {
-  window.addEventListener("resize", resize);
+  observeSize(canvas, resize);
   resize();
   frame();
 }
