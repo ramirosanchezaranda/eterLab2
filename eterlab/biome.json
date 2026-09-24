@@ -16,7 +16,7 @@
     "lineWidth": 100
   },
   "files": {
-    "includes": ["apps/**/*.ts", "shared/**/*.ts", "!**/node_modules", "!**/dist"]
+    "includes": ["apps/**/*.ts", "shared/**/*.ts", "hub/**/*.ts", "!**/node_modules", "!**/dist"]
   },
   "assist": {
     "actions": {

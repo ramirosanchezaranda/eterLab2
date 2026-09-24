@@ -22,5 +22,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["apps", "shared"]
+  "include": ["apps", "shared", "hub"]
 }

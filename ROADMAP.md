@@ -39,17 +39,19 @@ nodos) ya tienen esa identidad.
 - [x] `.gitignore` para archivos basura de Windows.
 
 ### Fase 1 — Código limpio y paquete compartido
-- Terminar `eter-tools-hub`: hub generado desde `core/apps.ts` en lugar del `index.html` escrito a mano.
-- Crear `eterlab/shared/`:
-  - `ui/`: sidebar-toggle, sliders, paneles, tokens CSS.
-  - `three/`: creación del renderer, `ResizeObserver`, pixel ratio adaptativo, utilidades de `dispose`.
-  - `state/`: store tipado, presets en JSON.
-  - `input/`: pointer events y atajos.
-- `biome check --write` y corrección manual de `useIterableCallbackReturn`, `noSwitchDeclarations` y los 9 `@ts-nocheck`.
-- Reemplazar `any` por tipos reales, empezando por la API pública de cada módulo.
-- Partir `web3d-editor/main.ts` en `bootstrap`, `scene-graph`, `tools/`, `panels/`, `io/`.
-- Cambiar `innerHTML` por helpers `el()`; dejar un solo `__ETER_DEBUG__` en desarrollo en lugar de globales en `window`.
-- CI en GitHub Actions: typecheck + lint + build en cada PR.
+- [x] Hub generado desde un registro tipado (`eterlab/hub/apps.ts`) en lugar del `index.html` escrito a mano.
+- [x] `eterlab/shared/` con alias `@shared`: sidebar-toggle, storage seguro, `observeSize` (ResizeObserver), `disposeObject3D`, `context2d`, `el()`.
+- [x] Biome en cero errores (autofix seguro, sin reordenar imports) y los 9 `@ts-nocheck` eliminados.
+- [x] `web3d-editor/main.ts` partido en `tools/`, `panels/`, `io/` (1864 → 192 líneas); globales de `window` → `__ETER_DEBUG__` solo en dev.
+- [x] CI en GitHub Actions: typecheck + lint + build en cada PR.
+- [ ] Llevar a `shared/` lo que sigue repetido entre apps: sliders, creación del renderer, pixel ratio adaptativo, atajos.
+- [ ] Reemplazar `any` por tipos reales (quedan 184 `any`), empezando por la API pública de cada módulo.
+- [ ] Cambiar el resto de `innerHTML` por `el()`.
+- [ ] Partir `td-nodes/core/post.ts` (1287 líneas) y `2design/ui/sliders.ts` (1092 líneas).
+
+**Funciones con lógica pero sin controles en el HTML del Web3D Editor** (se activan al agregar los botones):
+presets globales y por objeto, dibujo de gotas líquidas, materiales Velvet / Ceramic / Frosted Glass / Deep Water / Rose Gold,
+escenas Underwater / Minimal. Cargar un preset global solo restaura el fondo: falta un deserializador de objetos.
 
 ### Fase 2 — Responsive y táctil
 - Breakpoints: celular (<640px), tablet (640–1024px), escritorio.
