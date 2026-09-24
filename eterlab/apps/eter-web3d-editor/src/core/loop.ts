@@ -5,19 +5,11 @@ export const clock = new THREE.Clock();
 export let paused = false;
 export let frozenTime = 0;
 
-export function togglePause(
-  clock: THREE.Clock,
-  btnPlayPause: HTMLElement | null,
-  resize?: () => void,
-) {
+export function togglePause(clock: THREE.Clock, btnPlayPause: HTMLElement | null) {
   paused = !paused;
-  if (paused) {
-    frozenTime = clock.getElapsedTime();
-    if (btnPlayPause) btnPlayPause.textContent = "▶";
-  } else {
-    if (btnPlayPause) btnPlayPause.textContent = "⏸";
-  }
-  if (resize) resize();
+  // elapsedTime (no getElapsedTime) para no consumir el delta del frame en curso.
+  if (paused) frozenTime = clock.elapsedTime;
+  if (btnPlayPause) btnPlayPause.textContent = paused ? "▶" : "⏸";
 }
 
 export function updateDeformUniforms(t: number, scene: THREE.Scene, deform: any) {

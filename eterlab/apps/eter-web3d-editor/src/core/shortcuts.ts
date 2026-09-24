@@ -17,7 +17,7 @@ let toastTimeout: ReturnType<typeof setTimeout> | null = null;
 /**
  * Muestra un toast temporal en pantalla
  */
-function showToast(message: string): void {
+export function showToast(message: string): void {
   let toast = document.getElementById("gizmo-toast");
 
   if (!toast) {

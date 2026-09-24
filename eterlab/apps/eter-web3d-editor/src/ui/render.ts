@@ -10,19 +10,6 @@ import { addSlider } from "./addSlider";
 import { slidersRender } from "./dom";
 import { quality, setQualityPreset, setQualityValue, getQualityLabel } from "../core/quality";
 
-// Callbacks para actualizar el renderer y composer
-let onQualityChangeCallback: (() => void) | null = null;
-
-export function setQualityChangeCallback(callback: () => void): void {
-  onQualityChangeCallback = callback;
-}
-
-function notifyQualityChange(): void {
-  if (onQualityChangeCallback) {
-    onQualityChangeCallback();
-  }
-}
-
 /**
  * Renderiza la UI completa de calidad
  */
@@ -55,7 +42,6 @@ export function refreshRenderUI(): void {
         | "high"
         | "ultra";
       setQualityPreset(preset);
-      notifyQualityChange();
       refreshRenderUI(); // Actualizar UI
     });
   });
@@ -78,7 +64,6 @@ export function refreshRenderUI(): void {
     get: () => quality.sphereSegments,
     set: (v: number) => {
       setQualityValue("sphereSegments", v);
-      notifyQualityChange();
     },
     fmt: (v: number) => `${v}`,
   });
@@ -92,7 +77,6 @@ export function refreshRenderUI(): void {
     get: () => quality.planeSegments,
     set: (v: number) => {
       setQualityValue("planeSegments", v);
-      notifyQualityChange();
     },
     fmt: (v: number) => `${v}`,
   });
@@ -106,7 +90,6 @@ export function refreshRenderUI(): void {
     get: () => quality.metaballResolution,
     set: (v: number) => {
       setQualityValue("metaballResolution", v);
-      notifyQualityChange();
     },
     fmt: (v: number) => `${v}`,
   });
@@ -120,7 +103,6 @@ export function refreshRenderUI(): void {
     get: () => quality.metaballIsolation,
     set: (v: number) => {
       setQualityValue("metaballIsolation", v);
-      notifyQualityChange();
     },
     fmt: (v: number) => `${v}`,
   });
@@ -143,7 +125,6 @@ export function refreshRenderUI(): void {
     get: () => quality.pixelRatio,
     set: (v: number) => {
       setQualityValue("pixelRatio", v);
-      notifyQualityChange();
     },
     fmt: (v: number) => `${v.toFixed(2)}x`,
   });
@@ -167,7 +148,6 @@ export function refreshRenderUI(): void {
   `;
   fxaaContainer.querySelector("input")?.addEventListener("change", (e) => {
     setQualityValue("fxaaEnabled", (e.target as HTMLInputElement).checked);
-    notifyQualityChange();
   });
   slidersRender.appendChild(fxaaContainer);
 
@@ -183,7 +163,6 @@ export function refreshRenderUI(): void {
   `;
   bloomContainer.querySelector("input")?.addEventListener("change", (e) => {
     setQualityValue("bloomEnabled", (e.target as HTMLInputElement).checked);
-    notifyQualityChange();
   });
   slidersRender.appendChild(bloomContainer);
 
@@ -197,7 +176,6 @@ export function refreshRenderUI(): void {
       get: () => quality.bloomStrength,
       set: (v: number) => {
         setQualityValue("bloomStrength", v);
-        notifyQualityChange();
       },
       fmt: (v: number) => `${v.toFixed(2)}`,
     });
@@ -220,7 +198,6 @@ export function refreshRenderUI(): void {
       console.warn("⚠️ Chromatic Aberration puede arruinar bordes y siluetas");
     }
     setQualityValue("caEnabled", enabled);
-    notifyQualityChange();
   });
   slidersRender.appendChild(caContainer);
 
@@ -240,7 +217,6 @@ export function refreshRenderUI(): void {
       get: () => quality.caAmount,
       set: (v: number) => {
         setQualityValue("caAmount", v);
-        notifyQualityChange();
       },
       fmt: (v: number) => `${(v * 1000).toFixed(1)}`,
     });
@@ -258,7 +234,6 @@ export function refreshRenderUI(): void {
   `;
   grainContainer.querySelector("input")?.addEventListener("change", (e) => {
     setQualityValue("grainEnabled", (e.target as HTMLInputElement).checked);
-    notifyQualityChange();
   });
   slidersRender.appendChild(grainContainer);
 
@@ -272,7 +247,6 @@ export function refreshRenderUI(): void {
       get: () => quality.grainAmount,
       set: (v: number) => {
         setQualityValue("grainAmount", v);
-        notifyQualityChange();
       },
       fmt: (v: number) => `${(v * 100).toFixed(0)}%`,
     });

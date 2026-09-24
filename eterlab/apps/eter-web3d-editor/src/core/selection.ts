@@ -3,7 +3,6 @@ import { disposeObject3D } from "@shared/three/dispose";
 import { transform } from "./input";
 import { refreshLayers } from "../ui/layers";
 import { selName } from "../ui/dom";
-import { applySolo } from "./visibility";
 
 export let selected: THREE.Object3D | null = null;
 export let soloTarget: THREE.Object3D | null = null;
@@ -36,77 +35,6 @@ export function isInTransformGizmo(object: THREE.Object3D | null): boolean {
     o = o.parent;
   }
   return false;
-}
-
-// Raycast select (debe llamarse desde el handler de canvas en main/ui)
-export function raycastSelect(
-  e: PointerEvent,
-  scene: THREE.Scene,
-  camera: THREE.Camera,
-  ground: THREE.Object3D,
-) {
-  if ((transform as any).dragging) return;
-  if (e.shiftKey) return;
-
-  const canvas = e.target as HTMLCanvasElement;
-  const rect = canvas.getBoundingClientRect();
-  const mouse = new THREE.Vector2(
-    ((e.clientX - rect.left) / rect.width) * 2 - 1,
-    -(((e.clientY - rect.top) / rect.height) * 2 - 1),
-  );
-
-  const raycaster = new THREE.Raycaster();
-  raycaster.setFromCamera(mouse, camera);
-  const hits = raycaster
-    .intersectObjects(scene.children, true)
-    .filter(
-      (h: THREE.Intersection) =>
-        h.object &&
-        (h.object as any).isMesh &&
-        h.object !== ground &&
-        !h.object.userData?._neverSelect &&
-        !isInTransformGizmo(h.object),
-    );
-
-  if (hits.length) {
-    let o = hits[0].object;
-    while (o.parent && o.parent !== scene && !o.userData._rootSelectable) o = o.parent;
-    setSelected(o, scene);
-  } else {
-    soloTarget = null;
-    applySolo(scene, soloTarget);
-    setSelected(null, scene);
-  }
-}
-
-// Keyboard tools (debe llamarse desde main/ui)
-// Nota: _camera y _ground están prefijados porque no se usan actualmente
-// pero se mantienen para compatibilidad futura de la API
-export function handleSelectionShortcuts(
-  e: KeyboardEvent,
-  scene: THREE.Scene,
-  _camera: THREE.Camera,
-  _ground: THREE.Object3D,
-  togglePause: () => void,
-  deleteSelected: () => void,
-  isTypingTarget: (el: Element | null) => boolean,
-) {
-  if (e.code === "Space") {
-    if (isTypingTarget(document.activeElement)) return;
-    e.preventDefault();
-    togglePause();
-    return;
-  }
-
-  if (e.key === "w" || e.key === "W") transform.setMode("translate");
-  if (e.key === "e" || e.key === "E") transform.setMode("rotate");
-  if (e.key === "r" || e.key === "R") transform.setMode("scale");
-  if (e.key === "Delete") deleteSelected();
-  if (e.key === "Escape") {
-    soloTarget = null;
-    applySolo(scene, soloTarget);
-    setSelected(null, scene);
-  }
 }
 
 export function deleteSelected(scene: THREE.Scene) {

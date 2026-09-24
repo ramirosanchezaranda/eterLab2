@@ -68,7 +68,7 @@ export function initControls(
 /**
  * Actualiza UI del modo de gizmo (si existe)
  */
-function updateGizmoModeUI(mode: "translate" | "rotate" | "scale"): void {
+export function updateGizmoModeUI(mode: "translate" | "rotate" | "scale"): void {
   // Actualizar botones si existen
   const btnMove = document.getElementById("btnToolMove");
   const btnRotate = document.getElementById("btnToolRotate");

@@ -14,11 +14,3 @@ export const slidersPost = document.getElementById("slidersPost") as HTMLElement
 export const slidersBG = document.getElementById("slidersBG") as HTMLElement;
 export const slidersRender = document.getElementById("slidersRender") as HTMLElement;
 export const btnPlayPause = document.getElementById("btnPlayPause") as HTMLButtonElement;
-
-export const presetKey = "eter_web3d_presets_v2";
-export const objPresetKey = "eter_web3d_objpresets_v1";
-
-export const presetNameEl = document.getElementById("presetName") as HTMLInputElement;
-export const presetListEl = document.getElementById("presetList") as HTMLSelectElement;
-export const objPresetNameEl = document.getElementById("objPresetName") as HTMLInputElement;
-export const objPresetListEl = document.getElementById("objPresetList") as HTMLSelectElement;

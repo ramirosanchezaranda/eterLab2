@@ -11,7 +11,7 @@ npm run dev
 
 ## Sistema de Calidad
 
-La app **inicia en calidad LOW** para carga rápida. El usuario puede subir la calidad según necesite.
+La app **inicia en calidad HIGH**. Con `Ctrl+1` se baja a LOW para iterar rápido.
 
 ### Presets de Calidad
 
@@ -52,17 +52,17 @@ Controla el anti-aliasing y post-procesamiento:
 
 ### Consola de Debug
 
-En la consola del navegador:
+Solo en desarrollo (`npm run dev`), en la consola del navegador:
 
 ```javascript
-// Ver configuración actual
-getQualityInfo()
-
-// Acceso directo a objetos
-window.quality      // Estado de calidad
-window.renderer     // WebGLRenderer
-window.composer     // EffectComposer
+__ETER_DEBUG__.getQualityInfo()   // Configuración de calidad actual
+__ETER_DEBUG__.quality            // Estado de calidad
+__ETER_DEBUG__.renderer           // WebGLRenderer
+__ETER_DEBUG__.composer           // EffectComposer
+__ETER_DEBUG__.scene / .camera / .orbit / .transform
 ```
+
+En el build de producción no se expone nada en `window`.
 
 ## Estructura del Proyecto
 
@@ -71,14 +71,18 @@ eterlab/
 ├── apps/
 │   └── eter-web3d-editor/
 │       └── src/
-│           ├── core/
-│           │   ├── quality.ts      # Sistema de calidad centralizado
-│           │   ├── metaballs.ts    # Usa quality.metaballResolution
-│           │   ├── primitives.ts   # Usa quality.sphereSegments
-│           │   └── fx.ts           # Post-procesamiento
-│           ├── ui/
-│           │   └── render.ts       # UI de calidad
-│           └── main.ts             # Entry point
+│           ├── core/           # Render, escena, materiales, calidad, geometría
+│           │   ├── quality.ts          # Sistema de calidad centralizado
+│           │   ├── render-quality.ts   # Aplica la calidad al renderer y al post
+│           │   └── fx.ts               # Post-procesamiento
+│           ├── tools/          # Interacción en el canvas: selección, placement, ribbon, teclado
+│           ├── panels/         # Paneles del sidebar: agregar objetos, materiales, escena, presets
+│           ├── io/             # Importar (GLB, imágenes, normal maps) y exportar (PNG, GLB, video)
+│           ├── ui/             # Sliders y listas que se regeneran desde el estado
+│           ├── editor.ts       # Tipo Editor compartido por tools/panels/io
+│           └── main.ts         # Arranque: crea el núcleo y conecta todo
+├── shared/                     # Código común a todas las apps (import desde @shared/...)
+├── legacy/                     # HTML monolíticos originales (solo referencia)
 ├── index.html                      # Hub de apps
 ├── package.json
 ├── tsconfig.json
@@ -87,7 +91,7 @@ eterlab/
 
 ## Tips de Rendimiento
 
-1. **Empieza en LOW** para iterar rápido
+1. **Bajá a LOW** (`Ctrl+1`) para iterar rápido
 2. **Sube a HIGH/ULTRA** solo para renders finales
 3. **Evita Chromatic Aberration** - siempre arruina bordes
 4. **Bloom muy sutil** (< 0.3) para no afectar siluetas

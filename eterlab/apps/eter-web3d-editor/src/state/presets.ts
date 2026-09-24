@@ -16,47 +16,6 @@ export function setStore(key: string, obj: any) {
   localStorage.setItem(key, JSON.stringify(obj));
 }
 
-export function refreshPresetLists(
-  presetKey: string,
-  objPresetKey: string,
-  presetListEl: HTMLSelectElement,
-  objPresetListEl: HTMLSelectElement,
-) {
-  const presets = getStore(presetKey);
-  presetListEl.innerHTML = "";
-  const names = Object.keys(presets).sort();
-  if (!names.length) {
-    const opt = document.createElement("option");
-    opt.value = "";
-    opt.textContent = "—";
-    presetListEl.appendChild(opt);
-  } else {
-    for (const n of names) {
-      const opt = document.createElement("option");
-      opt.value = n;
-      opt.textContent = n;
-      presetListEl.appendChild(opt);
-    }
-  }
-
-  const objp = getStore(objPresetKey);
-  objPresetListEl.innerHTML = "";
-  const onames = Object.keys(objp).sort();
-  if (!onames.length) {
-    const opt = document.createElement("option");
-    opt.value = "";
-    opt.textContent = "—";
-    objPresetListEl.appendChild(opt);
-  } else {
-    for (const n of onames) {
-      const opt = document.createElement("option");
-      opt.value = n;
-      opt.textContent = n;
-      objPresetListEl.appendChild(opt);
-    }
-  }
-}
-
 export function serializeMaterial(m: any) {
   if (!m || !m.isMeshPhysicalMaterial) return null;
   return {
@@ -135,23 +94,4 @@ export function clearSceneObjects(
   // selected, soloTarget deben ser gestionados en el estado global
   selName.textContent = "—";
   applySolo();
-}
-
-/**
- * Inicializa los handlers de eventos para presets
- * Nota: Los parámetros están prefijados con _ porque actualmente son stubs
- * pero se mantienen para compatibilidad futura cuando se implementen
- */
-export function initPresetHandlers(
-  _scene: any,
-  _renderer: any,
-  _composer: any,
-  _bloomPass: any,
-  _caPass: any,
-  _grainPass: any,
-  _deform: any,
-) {
-  // Esta función se puede expandir para manejar eventos de presets
-  // Por ahora es un stub para evitar errores
-  console.log("✅ Preset handlers initialized");
 }
